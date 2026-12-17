@@ -47,10 +47,10 @@ export function ChatMessage({
 
         <div
           className={cn(
-            "max-w-full rounded-2xl border px-4 py-3 text-[13px] leading-[1.68] break-words whitespace-pre-wrap",
+            "max-w-full rounded-xl border px-4 py-3 text-[13px] leading-[1.7] break-words whitespace-pre-wrap",
             isUser
-              ? "rounded-tr-md border-[#C9DBFF] bg-[#EAF1FF] text-ink"
-              : "rounded-tl-md border-line bg-white text-ink shadow-[0_1px_2px_rgba(11,31,70,0.04)]",
+              ? "rounded-tr-sm border-[#CFDDF7] bg-[#EAF1FF] text-ink"
+              : "rounded-tl-sm border-line bg-white text-ink",
           )}
         >
           <p className="whitespace-pre-wrap">{message.content}</p>
@@ -63,7 +63,7 @@ export function ChatMessage({
           dateTime={message.timestamp}
           className="tabular mt-1.5 text-[10.5px] text-subtle"
         >
-          {formatDateTime(message.timestamp)} IST
+          {formatDateTime(message.timestamp)}
         </time>
       </div>
     </li>

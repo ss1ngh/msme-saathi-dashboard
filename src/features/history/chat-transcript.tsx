@@ -33,7 +33,7 @@ export function ChatTranscript({
         )}
       </div>
 
-      <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-line bg-[#F8FAFC] px-4 py-3">
+      <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-line bg-white px-4 py-3">
         <Info
           aria-hidden
           className="mt-0.5 size-4 shrink-0 text-navy-700"

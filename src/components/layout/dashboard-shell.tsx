@@ -44,11 +44,11 @@ export function DashboardShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8"
+          className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 sm:px-6 lg:px-8 lg:py-8"
         >
           {children}
         </main>
-        <footer className="mx-auto flex w-full max-w-[1440px] flex-col gap-1 px-4 pb-7 text-[11.5px] text-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <footer className="mx-auto flex w-full max-w-[1440px] flex-col gap-1 px-4 pb-6 text-[11px] text-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <span>MSME Saathi · SIDBI programme dashboard</span>
           <span>Local review build · Authentication not enabled</span>
         </footer>

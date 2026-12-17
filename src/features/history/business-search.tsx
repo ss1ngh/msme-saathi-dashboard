@@ -39,10 +39,10 @@ export function BusinessSearch({
           onKeyDown={(event) => {
             if (event.key === "Escape" && value) onClear();
           }}
-          placeholder="Search by business owner name, phone number, email or business name..."
+          placeholder="Search by business owner name, phone number, email or business name…"
           autoComplete="off"
           spellCheck={false}
-          className="h-11 w-full rounded-lg border-line bg-white pr-20 pl-11 text-[13.5px] text-ink shadow-none transition-colors placeholder:text-[#8795A8] focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 md:text-[13.5px] [&::-webkit-search-cancel-button]:appearance-none"
+          className="h-11 w-full rounded-lg border-line bg-white pr-20 pl-11 text-[13.5px] text-ink shadow-none transition-colors duration-150 placeholder:text-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 md:text-[13.5px] [&::-webkit-search-cancel-button]:appearance-none"
         />
         {value ? (
           <button

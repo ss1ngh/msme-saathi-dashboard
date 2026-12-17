@@ -15,13 +15,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { formatNumber } from "@/lib/format";
 import type { PartnerPerformance } from "@/types/dashboard";
 
-export function PartnerPerformanceChart({
-  data,
-  rangeLabel,
-}: {
-  data: PartnerPerformance[];
-  rangeLabel: string;
-}) {
+export function PartnerPerformanceChart({ data }: { data: PartnerPerformance[] }) {
   const total = data.reduce((sum, partner) => sum + partner.onboardedCount, 0);
   const summary = data
     .map((partner) => `${partner.name} (${partner.channel}): ${formatNumber(partner.onboardedCount)}`)
@@ -32,72 +26,62 @@ export function PartnerPerformanceChart({
       aria-labelledby="partner-performance-heading"
       className="card-surface flex flex-col rounded-xl p-5 sm:p-6 lg:col-span-5"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2
-            id="partner-performance-heading"
-            className="text-[15px] font-semibold tracking-[-0.005em] text-ink"
-          >
-            Partner performance
-          </h2>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-subtle">
-            Consenting MSMEs onboarded by partner channel, {rangeLabel.toLowerCase()}.
-          </p>
-        </div>
-        <span className="inline-flex h-6 shrink-0 items-center rounded-full border border-line bg-muted/70 px-2.5 text-[11px] font-medium text-subtle">
-          <span className="tabular">{formatNumber(total)}</span>
-          <span className="ml-1">onboarded</span>
+      <div className="flex items-center justify-between gap-3">
+        <h2
+          id="partner-performance-heading"
+          className="text-[15px] font-semibold tracking-[-0.005em] text-navy"
+        >
+          Partner performance
+        </h2>
+        <span className="tabular inline-flex h-6 shrink-0 items-center rounded-md bg-muted px-2 text-[11px] font-medium text-subtle">
+          {formatNumber(total)} onboarded
         </span>
       </div>
 
       {data.length === 0 ? (
         <EmptyState
           icon={BarChart3}
-          title="No partner data yet"
-          description="Partner onboarding numbers will appear here once partners and metrics are available for the selected filters."
-          className="mt-6 flex-1"
+          title="No partner data"
+          description="No partner onboarding was recorded for these filters."
+          className="mt-5 flex-1"
         />
       ) : (
         <>
           <div
             role="img"
             aria-label={`Bar chart of consenting MSMEs by partner. ${summary}.`}
-            className="mt-4 h-[268px] w-full"
+            className="mt-4 h-[300px] w-full"
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}
-                margin={{ top: 24, right: 6, left: -12, bottom: 2 }}
-                barCategoryGap="26%"
+                margin={{ top: 22, right: 4, left: -14, bottom: 0 }}
+                barCategoryGap="28%"
               >
-                <CartesianGrid
-                  vertical={false}
-                  stroke="#E8EEF5"
-                  strokeDasharray="3 3"
-                />
+                <CartesianGrid vertical={false} stroke="#E9EEF5" />
                 <XAxis
                   dataKey="name"
                   tickLine={false}
                   axisLine={false}
                   tickMargin={10}
                   interval="preserveStartEnd"
-                  tick={{ fill: "#65748B", fontSize: 11.5 }}
+                  tick={{ fill: "#5F6F86", fontSize: 11.5 }}
                 />
                 <YAxis
                   allowDecimals={false}
                   tickLine={false}
                   axisLine={false}
                   width={46}
-                  tick={{ fill: "#8795A8", fontSize: 11 }}
+                  tick={{ fill: "#5F6F86", fontSize: 10.5 }}
                   tickFormatter={(value) => formatNumber(Number(value))}
                 />
                 <Tooltip
-                  cursor={{ fill: "rgba(37, 99, 235, 0.055)" }}
+                  cursor={{ fill: "rgba(37, 99, 235, 0.05)" }}
                   contentStyle={{
-                    borderRadius: 10,
-                    border: "1px solid #E5EAF1",
-                    boxShadow: "0 12px 28px -14px rgba(11, 31, 70, 0.28)",
-                    padding: "10px 12px",
+                    borderRadius: 8,
+                    border: "1px solid #E2E8F0",
+                    boxShadow: "0 10px 24px -16px rgba(11, 31, 70, 0.3)",
+                    padding: "9px 11px",
                     fontSize: 12,
                     background: "#FFFFFF",
                   }}
@@ -114,8 +98,9 @@ export function PartnerPerformanceChart({
                   name="Consenting MSMEs"
                   fill="#173A70"
                   activeBar={{ fill: "#2563EB" }}
-                  radius={[6, 6, 0, 0]}
-                  maxBarSize={48}
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={44}
+                  animationDuration={500}
                 >
                   <LabelList
                     dataKey="onboardedCount"
@@ -139,13 +124,6 @@ export function PartnerPerformanceChart({
               </li>
             ))}
           </ul>
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line pt-3 text-[11.5px] text-subtle">
-            <span>Hover, focus or tap a bar for channel details.</span>
-            <span className="tabular">
-              {data.length} {data.length === 1 ? "partner" : "partners"} in view
-            </span>
-          </div>
         </>
       )}
     </section>

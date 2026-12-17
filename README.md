@@ -24,13 +24,14 @@ Unknown records and routes render a useful not-found page.
 - **Tailwind CSS 4** with **shadcn/ui** (Base UI primitives) and **Lucide React**
 - **Recharts 3** for the partner bar chart
 - **TanStack Table 8** for sortable tables, **TanStack Query 5** for client fetching/refetching and polling
-- **Motion 15** for one restrained filter-change transition
+- **Fira Sans** as the single UI/data typeface, with tabular numerals for programme metrics
+- One restrained **CSS-only reveal** for filter changes (no runtime animation library)
 - **date-fns 4**, **Zod 4**, **pg 8**
 - **Vitest 5** (unit) and **Playwright 1.66** (browser tests)
 
 Installed packages (direct):
 
-- Runtime: `next`, `react`, `react-dom`, `@base-ui/react`, `@tanstack/react-query`, `@tanstack/react-table`, `class-variance-authority`, `cn`, `date-fns`, `lucide-react`, `motion`, `pg`, `recharts`, `shadcn`, `tw-animate-css`, `zod`
+- Runtime: `next`, `react`, `react-dom`, `@base-ui/react`, `@tanstack/react-query`, `@tanstack/react-table`, `class-variance-authority`, `cn`, `date-fns`, `lucide-react`, `pg`, `recharts`, `shadcn`, `tw-animate-css`, `zod`
 - Development: `typescript`, `@types/node`, `@types/react`, `@types/react-dom`, `@types/pg`, `tailwindcss`, `@tailwindcss/turbopack`, `eslint`, `eslint-config-next`, `vitest`, `@playwright/test`
 
 ## Run locally

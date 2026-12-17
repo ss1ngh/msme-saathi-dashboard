@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { motion, useReducedMotion } from "motion/react";
 import { FilterSelect, type FilterOption } from "@/components/ui/filter-select";
 import { ErrorState } from "@/components/ui/error-state";
 import { RefreshButton } from "@/components/ui/refresh-button";
@@ -27,10 +26,6 @@ const RANGE_OPTIONS: FilterOption[] = DATE_RANGE_OPTIONS.map((option) => ({
   label: option.label,
 }));
 
-function rangeLabel(range: DateRangeKey): string {
-  return DATE_RANGE_OPTIONS.find((option) => option.value === range)?.label ?? "the selected period";
-}
-
 function refreshCadenceLabel(): string {
   const seconds = Math.round(AUTO_REFRESH_INTERVAL_MS / 1000);
   if (seconds >= 60 && seconds % 60 === 0) return `${seconds / 60} min`;
@@ -45,7 +40,6 @@ export function OverviewView({
   initialFilters: OverviewFilters;
 }) {
   const pathname = usePathname();
-  const reduceMotion = useReducedMotion();
   const [filters, setFilters] = useState<OverviewFilters>(initialFilters);
 
   const params = new URLSearchParams({ range: filters.range });
@@ -91,10 +85,7 @@ export function OverviewView({
 
   return (
     <div className="space-y-6">
-      <section
-        aria-label="Dashboard filters and refresh"
-        className="card-surface rounded-xl p-3.5 sm:p-4"
-      >
+      <section aria-label="Dashboard filters and refresh" className="border-b border-line pb-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:items-end">
             <FilterSelect
@@ -105,7 +96,7 @@ export function OverviewView({
                 applyFilters({ ...filters, range: value as DateRangeKey })
               }
               options={RANGE_OPTIONS}
-              className="sm:w-[176px]"
+              className="sm:w-[172px]"
             />
             <FilterSelect
               id="overview-partner"
@@ -115,16 +106,14 @@ export function OverviewView({
                 applyFilters({ ...filters, partnerId: value === "all" ? null : value })
               }
               options={partnerOptions}
-              className="sm:w-[240px]"
+              className="sm:w-[236px]"
             />
           </div>
 
           <div className="flex flex-wrap items-end gap-x-4 gap-y-2.5">
             <div className="leading-tight">
-              <p className="text-[11.5px] font-medium text-subtle">Last updated</p>
-              <p className="tabular mt-1 text-[12.5px] font-medium text-ink">
-                {lastUpdated}
-              </p>
+              <p className="text-[11px] font-medium text-subtle">Last updated</p>
+              <p className="tabular mt-1 text-[12px] font-medium text-ink">{lastUpdated}</p>
             </div>
             <RefreshButton
               isRefreshing={isRefreshing}
@@ -134,7 +123,7 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="mt-3.5 flex flex-col gap-1.5 border-t border-line pt-3 text-[11.5px] leading-relaxed text-subtle sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="mt-3 flex flex-col gap-1.5 text-[11.5px] leading-relaxed text-subtle sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           {dataSource === "demo" ? (
             <span className="inline-flex items-start gap-1.5 sm:items-center">
               <span
@@ -195,27 +184,18 @@ export function OverviewView({
           }
         />
       ) : data ? (
-        <motion.div
+        <div
           key={`${data.filters.range}-${data.filters.partnerId ?? "all"}`}
-          initial={reduceMotion ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          className="space-y-6"
+          className="view-reveal space-y-6"
         >
-          <section aria-labelledby="scorecard-heading" className="space-y-3.5">
-            <div>
-              <h2
-                id="scorecard-heading"
-                className="text-[15px] font-semibold tracking-[-0.005em] text-ink"
-              >
-                Pilot scorecard
-              </h2>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-subtle">
-                Eight indicators tracked against SIDBI pilot targets. Open the info icon on
-                any card for its definition.
-              </p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section aria-labelledby="scorecard-heading" className="space-y-3">
+            <h2
+              id="scorecard-heading"
+              className="text-[15px] font-semibold tracking-[-0.005em] text-navy"
+            >
+              Programme scorecard
+            </h2>
+            <div className="card-surface grid gap-px overflow-hidden rounded-xl bg-line sm:grid-cols-2 xl:grid-cols-4">
               {data.metrics.map((metric) => (
                 <MetricCard key={metric.key} metric={metric} />
               ))}
@@ -224,14 +204,11 @@ export function OverviewView({
 
           <div className="grid gap-4 lg:grid-cols-12">
             <ProgressSection items={data.progress} />
-            <PartnerPerformanceChart
-              data={data.partnerPerformance}
-              rangeLabel={rangeLabel(data.filters.range)}
-            />
+            <PartnerPerformanceChart data={data.partnerPerformance} />
           </div>
 
           <RecentActivityTable activities={data.recentActivity} />
-        </motion.div>
+        </div>
       ) : null}
     </div>
   );

@@ -1,14 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowLeft,
-  CalendarDays,
-  Clock3,
-  MapPin,
-  MessageSquare,
-  Phone,
-} from "lucide-react";
+import { ArrowLeft, CalendarDays, MapPin, Phone } from "lucide-react";
 import { AgentTag } from "@/components/ui/agent-tag";
 import { ErrorState } from "@/components/ui/error-state";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -94,7 +87,7 @@ export default async function ConversationPage({
               <AgentTag agent={conversation.agent} />
               <StatusBadge status={conversation.status} />
               {dataSource === "demo" ? (
-                <span className="inline-flex h-6 items-center rounded-full border border-[#F1DDB7] bg-[#FFF9EE] px-2.5 text-[11px] font-medium text-[#835A16]">
+                <span className="inline-flex h-6 items-center rounded-full border border-[#EAD7B4] bg-[#FFFBF4] px-2.5 text-[11px] font-medium text-[#7A5516]">
                   Illustrative transcript
                 </span>
               ) : null}
@@ -102,45 +95,29 @@ export default async function ConversationPage({
 
             <h1
               id="conversation-heading"
-              className="mt-3 max-w-2xl font-display text-[28px] leading-[1.15] font-medium tracking-[-0.02em] text-navy sm:text-[32px]"
+              className="mt-3 max-w-2xl text-balance text-[23px] leading-[1.22] font-semibold tracking-[-0.022em] text-navy sm:text-[26px]"
             >
               {conversation.title}
             </h1>
 
-            <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-subtle">
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarDays aria-hidden className="size-3.5 shrink-0" />
-                Conversation date:{" "}
-                <span className="tabular font-medium text-ink">
-                  {formatDateTime(conversation.startedAt)} IST
-                </span>
+            <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[12px] text-subtle">
+              <CalendarDays aria-hidden className="size-3.5 shrink-0" />
+              Conversation date:{" "}
+              <span className="tabular font-medium text-ink">
+                {formatDateTime(conversation.startedAt)} IST
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <MessageSquare aria-hidden className="size-3.5 shrink-0" />
-                <span className="tabular font-medium text-ink">
-                  {conversation.messageCount}
-                </span>{" "}
-                messages
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock3 aria-hidden className="size-3.5 shrink-0" />
-                Last activity:{" "}
-                <span className="tabular font-medium text-ink">
-                  {formatDateTime(conversation.lastMessageAt)} IST
-                </span>
-              </span>
-            </div>
+            </p>
           </div>
 
-          <div className="flex shrink-0 items-start gap-3 rounded-xl border border-line bg-[#F8FAFC] p-4 xl:w-[318px]">
+          <div className="flex shrink-0 items-start gap-3 rounded-lg border border-line bg-[#F8FAFC] p-4 xl:w-[318px]">
             <span
               aria-hidden
-              className="grid size-10 shrink-0 place-items-center rounded-full border border-[#DCE5F0] bg-[#EEF3FA] text-[11.5px] font-semibold text-navy-700"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-[#EAF1FF] text-[11.5px] font-semibold text-navy-700"
             >
               {initials(owner.name)}
             </span>
             <div className="min-w-0">
-              <p className="text-[10.5px] font-medium text-subtle">Business owner</p>
+              <p className="text-[11px] font-medium text-subtle">Business owner</p>
               <p className="mt-1 text-[14px] leading-snug font-semibold text-ink">
                 {owner.name}
               </p>
@@ -161,19 +138,14 @@ export default async function ConversationPage({
       </section>
 
       <section aria-labelledby="transcript-heading" className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2
-              id="transcript-heading"
-              className="text-[15px] font-semibold tracking-[-0.005em] text-ink"
-            >
-              Conversation transcript
-            </h2>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-subtle">
-              Read-only view, shown in recorded order without edits.
-            </p>
-          </div>
-          <span className="tabular inline-flex h-6 shrink-0 items-center rounded-full border border-line bg-white px-2.5 text-[11px] font-medium text-subtle">
+        <div className="flex items-center justify-between gap-3">
+          <h2
+            id="transcript-heading"
+            className="text-[15px] font-semibold tracking-[-0.005em] text-navy"
+          >
+            Conversation transcript
+          </h2>
+          <span className="tabular inline-flex h-6 shrink-0 items-center rounded-md bg-muted px-2 text-[11px] font-medium text-subtle">
             {messages.length} {messages.length === 1 ? "message" : "messages"}
           </span>
         </div>

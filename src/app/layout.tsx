@@ -1,21 +1,16 @@
 import type { Metadata } from "next";
-import { Newsreader, Public_Sans } from "next/font/google";
+import { Fira_Sans } from "next/font/google";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Providers } from "@/components/providers";
 import { getConnectionState } from "@/lib/db/config";
 import "./globals.css";
 
-const bodyFont = Public_Sans({
+const bodyFont = Fira_Sans({
   variable: "--font-body",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
   display: "swap",
-});
-
-const displayFont = Newsreader({
-  variable: "--font-display",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -31,12 +26,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   const connectionState = getConnectionState();
 
   return (
-    <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`}>
+    <html lang="en" className={bodyFont.variable}>
       <body>
         <Providers>
-          <DashboardShell connectionState={connectionState}>
-            {children}
-          </DashboardShell>
+          <DashboardShell connectionState={connectionState}>{children}</DashboardShell>
         </Providers>
       </body>
     </html>

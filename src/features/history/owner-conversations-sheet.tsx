@@ -80,7 +80,7 @@ export function OwnerConversationsSheet({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[11.5px] font-medium text-subtle">Business owner</p>
-              <SheetTitle className="mt-1 font-display text-[25px] leading-tight font-medium tracking-[-0.015em] text-navy">
+              <SheetTitle className="mt-1 text-[20px] leading-tight font-semibold tracking-[-0.02em] text-navy">
                 {owner
                   ? owner.name
                   : query.isPending && ownerId
@@ -128,7 +128,7 @@ export function OwnerConversationsSheet({
           ) : null}
         </div>
 
-        <div className="scrollbar-slim flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+        <div className="scrollbar-slim flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
           {query.isPending && ownerId ? (
             <SheetSkeleton />
           ) : query.isError ? (
@@ -160,12 +160,7 @@ export function OwnerConversationsSheet({
                   description="This business owner has not started a conversation with MSME Saathi so far."
                 />
               ) : (
-                <>
-                  <ConversationList conversations={conversations} />
-                  <p className="mt-5 text-[11.5px] leading-relaxed text-subtle">
-                    Newest first. Select a conversation to open its read-only transcript.
-                  </p>
-                </>
+                <ConversationList conversations={conversations} />
               )}
             </>
           )}

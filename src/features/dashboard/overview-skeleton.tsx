@@ -2,29 +2,26 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function OverviewSkeleton() {
   return (
-    <div className="space-y-5" aria-hidden>
+    <div className="space-y-6" aria-hidden>
       <div>
-        <Skeleton className="h-4 w-32 bg-[#E6ECF4]" />
-        <div className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Skeleton className="h-4 w-36 bg-[#E3E9F1]" />
+        <div className="card-surface mt-3 grid gap-px overflow-hidden rounded-xl bg-line sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, index) => (
-            <div
-              key={index}
-              className="card-surface flex min-h-[192px] flex-col rounded-xl p-5"
-            >
+            <div key={index} className="flex min-h-[164px] flex-col bg-white p-5">
               <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Skeleton className="size-8 rounded-lg bg-[#E6ECF4]" />
-                  <Skeleton className="h-3.5 w-28 bg-[#E6ECF4]" />
+                <div className="flex items-center gap-2">
+                  <Skeleton className="size-3.5 rounded bg-[#E3E9F1]" />
+                  <Skeleton className="h-3.5 w-28 bg-[#E9EEF5]" />
                 </div>
-                <Skeleton className="size-5 rounded-full bg-[#EDF1F6]" />
+                <Skeleton className="size-4 rounded-full bg-[#EEF2F6]" />
               </div>
-              <Skeleton className="mt-6 h-9 w-24 bg-[#E0E7F1]" />
-              <div className="mt-auto space-y-2 pt-6">
+              <Skeleton className="mt-5 h-8 w-24 bg-[#DFE7F1]" />
+              <div className="mt-auto space-y-2.5 pt-5">
                 <div className="flex justify-between">
                   <Skeleton className="h-3 w-20 bg-[#EDF1F6]" />
-                  <Skeleton className="h-3 w-24 bg-[#EDF1F6]" />
+                  <Skeleton className="h-3 w-20 bg-[#EDF1F6]" />
                 </div>
-                <Skeleton className="h-1.5 w-full rounded-full bg-[#EDF1F6]" />
+                <Skeleton className="h-1 w-full rounded-full bg-[#EDF1F6]" />
               </div>
             </div>
           ))}
@@ -33,10 +30,9 @@ export function OverviewSkeleton() {
 
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="card-surface rounded-xl p-5 sm:p-6 lg:col-span-7">
-          <Skeleton className="h-4 w-52 bg-[#E6ECF4]" />
-          <Skeleton className="mt-2 h-3 w-72 max-w-full bg-[#EDF1F6]" />
+          <Skeleton className="h-4 w-44 bg-[#E3E9F1]" />
           <div className="mt-7 space-y-6">
-            {Array.from({ length: 5 }).map((_, index) => (
+            {Array.from({ length: 6 }).map((_, index) => (
               <div key={index} className="space-y-2.5">
                 <div className="flex justify-between gap-4">
                   <Skeleton className="h-3.5 w-40 bg-[#EDF1F6]" />
@@ -48,14 +44,13 @@ export function OverviewSkeleton() {
           </div>
         </div>
         <div className="card-surface rounded-xl p-5 sm:p-6 lg:col-span-5">
-          <Skeleton className="h-4 w-40 bg-[#E6ECF4]" />
-          <Skeleton className="mt-2 h-3 w-56 max-w-full bg-[#EDF1F6]" />
-          <div className="mt-8 flex h-[250px] items-end gap-6 px-4">
-            {[72, 60, 53, 44].map((height, index) => (
+          <Skeleton className="h-4 w-40 bg-[#E3E9F1]" />
+          <div className="mt-8 flex h-[300px] items-end gap-6 px-4">
+            {[62, 54, 50, 42].map((height, index) => (
               <div key={index} className="flex flex-1 flex-col items-center gap-2">
                 <Skeleton className="h-3 w-7 bg-[#EDF1F6]" />
                 <Skeleton
-                  className="w-full max-w-[46px] rounded-t-md bg-[#DFE7F2]"
+                  className="w-full max-w-[44px] rounded-t bg-[#DFE7F2]"
                   style={{ height: `${height}%` }}
                 />
                 <Skeleton className="h-3 w-14 bg-[#EDF1F6]" />
@@ -65,10 +60,12 @@ export function OverviewSkeleton() {
         </div>
       </div>
 
-      <div className="card-surface rounded-xl p-5 sm:p-6">
-        <Skeleton className="h-4 w-48 bg-[#E6ECF4]" />
-        <Skeleton className="mt-2 h-3 w-64 max-w-full bg-[#EDF1F6]" />
-        <div className="mt-6 space-y-4">
+      <div className="card-surface overflow-hidden rounded-xl">
+        <div className="flex items-center justify-between px-5 py-4 sm:px-6">
+          <Skeleton className="h-4 w-48 bg-[#E3E9F1]" />
+          <Skeleton className="h-3.5 w-24 bg-[#EDF1F6]" />
+        </div>
+        <div className="space-y-4 border-t border-line px-5 py-5 sm:px-6">
           {Array.from({ length: 5 }).map((_, index) => (
             <div key={index} className="flex items-center gap-4">
               <Skeleton className="h-4 w-28 bg-[#EDF1F6]" />

@@ -69,7 +69,7 @@ export function StatusBadge({
     return (
       <span
         className={cn(
-          "inline-flex h-6 items-center rounded-full border border-[#DDE4ED] bg-[#F3F5F8] px-2.5 text-[11.5px] font-medium text-[#56657A]",
+          "inline-flex h-6 items-center rounded-md border border-[#DDE4ED] bg-[#F3F5F8] px-2 text-[11px] font-medium text-[#56657A]",
           className,
         )}
       >
@@ -87,12 +87,12 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-medium whitespace-nowrap",
+        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md border px-2 text-[11px] font-medium whitespace-nowrap",
         tone.className,
         className,
       )}
     >
-      <Icon aria-hidden className="size-3.5 shrink-0" strokeWidth={2} />
+      <Icon aria-hidden className="size-3 shrink-0" strokeWidth={2.1} />
       {label ?? LABELS[status] ?? titleCaseStatus(status)}
     </span>
   );

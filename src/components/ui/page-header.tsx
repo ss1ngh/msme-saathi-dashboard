@@ -20,14 +20,16 @@ export function PageHeader({
       )}
     >
       <div className="min-w-0">
-        <h1 className="font-display text-[30px] leading-[1.12] font-medium tracking-[-0.02em] text-navy sm:text-[34px]">
+        <h1 className="text-balance text-[26px] leading-[1.2] font-semibold tracking-[-0.022em] text-navy sm:text-[28px]">
           {title}
         </h1>
         <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-subtle">
           {description}
         </p>
       </div>
-      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+      {actions ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+      ) : null}
     </div>
   );
 }

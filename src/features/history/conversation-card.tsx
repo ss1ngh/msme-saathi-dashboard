@@ -9,18 +9,18 @@ export function ConversationCard({ conversation }: { conversation: Conversation 
   return (
     <Link
       href={`/history/${conversation.id}`}
-      className="group block rounded-xl border border-line bg-white p-4 transition-[border-color,background-color,box-shadow] outline-none hover:border-[#C3D3EC] hover:bg-[#FBFCFE] hover:shadow-[0_8px_22px_-18px_rgba(11,31,70,0.35)] focus-visible:ring-2 focus-visible:ring-ring/50"
+      className="group block rounded-lg border border-line bg-white p-4 transition-colors duration-150 outline-none hover:border-[#C3D3EC] hover:bg-[#FBFCFE] focus-visible:ring-2 focus-visible:ring-ring/50"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <AgentTag agent={conversation.agent} />
         <StatusBadge status={conversation.status} />
       </div>
 
-      <h3 className="mt-3 flex items-start justify-between gap-3 text-[13.5px] leading-snug font-semibold text-ink transition-colors group-hover:text-[#1D4ED8]">
+      <h3 className="mt-3 flex items-start justify-between gap-3 text-[13.5px] leading-snug font-semibold text-ink transition-colors duration-150 group-hover:text-brand-blue">
         <span>{conversation.title}</span>
         <ArrowUpRight
           aria-hidden
-          className="mt-0.5 size-4 shrink-0 text-[#98A6B8] transition-[color,transform] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1D4ED8]"
+          className="mt-0.5 size-4 shrink-0 text-[#98A6B8] transition-colors duration-150 group-hover:text-brand-blue"
         />
       </h3>
 

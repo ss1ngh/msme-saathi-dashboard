@@ -120,7 +120,7 @@ export function HistoryExplorer({
     <div className="space-y-5">
       <section
         aria-label="Search and filter business owners"
-        className="card-surface rounded-xl p-4 sm:p-5"
+        className="card-surface rounded-xl p-4"
       >
         <BusinessSearch
           value={state.q}
@@ -136,32 +136,6 @@ export function HistoryExplorer({
           onReset={resetFilters}
           canReset={activeFilters}
         />
-        <div className="mt-3.5 flex flex-col gap-1 border-t border-line pt-3 text-[11.5px] leading-relaxed text-subtle sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          {dataSource === "demo" ? (
-            <span className="inline-flex items-start gap-1.5 sm:items-center">
-              <span
-                aria-hidden
-                className="mt-[5px] size-1.5 shrink-0 rounded-full bg-[#D99A2B] sm:mt-0"
-              />
-              <span>
-                <span className="font-medium text-[#835A16]">Demo data</span> — illustrative
-                owners and transcripts, not real programme participants.
-              </span>
-            </span>
-          ) : (
-            <span className="inline-flex items-start gap-1.5 sm:items-center">
-              <span
-                aria-hidden
-                className="mt-[5px] size-1.5 shrink-0 rounded-full bg-success sm:mt-0"
-              />
-              <span>
-                <span className="font-medium text-[#0F7A50]">Live database</span> —
-                results come from consented programme records.
-              </span>
-            </span>
-          )}
-          <span className="shrink-0">Filters combine with search. Newest conversations first.</span>
-        </div>
       </section>
 
       {query.isError && data ? (
@@ -184,33 +158,39 @@ export function HistoryExplorer({
         aria-labelledby="business-owners-heading"
         className="card-surface overflow-hidden rounded-xl"
       >
-        <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-5 pb-4 sm:px-6">
-          <div>
-            <h2
-              id="business-owners-heading"
-              className="text-[15px] font-semibold tracking-[-0.005em] text-ink"
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+          <h2
+            id="business-owners-heading"
+            className="text-[15px] font-semibold tracking-[-0.005em] text-navy"
+          >
+            Business owners
+          </h2>
+          <div className="flex items-center gap-2">
+            {dataSource === "demo" ? (
+              <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-[#EAD7B4] bg-[#FFFBF4] px-2.5 text-[11px] font-medium text-[#7A5516]">
+                <span aria-hidden className="size-1.5 rounded-full bg-[#D99A2B]" />
+                Demo sample
+              </span>
+            ) : (
+              <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-[#C5E5D4] bg-[#F4FBF7] px-2.5 text-[11px] font-medium text-[#0F7A50]">
+                <span aria-hidden className="size-1.5 rounded-full bg-success" />
+                Live data
+              </span>
+            )}
+            <p
+              role="status"
+              aria-live="polite"
+              className="tabular shrink-0 text-[12px] font-medium text-subtle"
             >
-              Business owners
-            </h2>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-subtle">
-              {dataSource === "demo"
-                ? "Select an owner to review their illustrative conversations."
-                : "Select an owner to review their conversations."}
+              {showSkeleton
+                ? state.q.trim()
+                  ? "Searching business owners…"
+                  : "Loading business owners…"
+                : data
+                  ? `${data.total} business ${data.total === 1 ? "owner" : "owners"}`
+                  : "Results unavailable"}
             </p>
           </div>
-          <p
-            role="status"
-            aria-live="polite"
-            className="tabular shrink-0 rounded-full border border-line bg-muted/70 px-2.5 py-1 text-[11.5px] font-medium text-ink"
-          >
-            {showSkeleton
-              ? state.q.trim()
-                ? "Searching business owners…"
-                : "Loading business owners…"
-              : data
-                ? `${data.total} business ${data.total === 1 ? "owner" : "owners"}`
-                : "Results unavailable"}
-          </p>
         </div>
 
         {showSkeleton ? (
@@ -237,7 +217,7 @@ export function HistoryExplorer({
               <EmptyState
                 icon={SearchX}
                 title="No business owners match these filters"
-                description="Try a different name, phone number, email or business name, adjust the date range, or clear the filters to see everyone."
+                description="Try a different search term or date range, or clear the filters to see everyone."
                 action={
                   <button
                     type="button"

@@ -18,24 +18,20 @@ export function ProgressSection({ items }: { items: ProgrammeProgressItem[] }) {
       aria-labelledby="programme-progress-heading"
       className="card-surface flex flex-col rounded-xl p-5 sm:p-6 lg:col-span-7"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2
-            id="programme-progress-heading"
-            className="text-[15px] font-semibold tracking-[-0.005em] text-ink"
-          >
-            Programme progress
-          </h2>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-subtle">
-            Actuals against SIDBI pilot targets for the selected filters.
-          </p>
-        </div>
-        <span className="inline-flex h-6 shrink-0 items-center rounded-full border border-line bg-muted/70 px-2.5 text-[11px] font-medium text-subtle">
-          {atOrAboveTarget} of {items.length} at or above target
+      <div className="flex items-baseline justify-between gap-3">
+        <h2
+          id="programme-progress-heading"
+          className="text-[15px] font-semibold tracking-[-0.005em] text-navy"
+        >
+          Programme progress
+        </h2>
+        <span className="text-[11.5px] whitespace-nowrap text-subtle">
+          <span className="tabular font-medium text-ink">{atOrAboveTarget}</span> of{" "}
+          {items.length} at target
         </span>
       </div>
 
-      <ol className="mt-6 space-y-[18px]">
+      <ol className="mt-5 space-y-[18px]">
         {items.map((item) => (
           <li key={item.key}>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -45,7 +41,7 @@ export function ProgressSection({ items }: { items: ProgrammeProgressItem[] }) {
                   {formatActual(item.current, item.unit)}
                 </span>{" "}
                 / {formatTarget(item.target, item.unit)}
-                <span className="ml-2 inline-block w-10 text-right text-[11.5px] font-medium text-navy-700">
+                <span className="ml-2 inline-block w-10 text-right font-medium text-navy-700">
                   {formatPercent(item.percent)}
                 </span>
               </span>
@@ -60,18 +56,13 @@ export function ProgressSection({ items }: { items: ProgrammeProgressItem[] }) {
               className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E9EEF5]"
             >
               <div
-                className="h-full rounded-full bg-navy-700 transition-[width] duration-500"
-                style={{ width: `${item.barPercent}%` }}
+                className="h-full w-full origin-left rounded-full bg-brand-blue transition-transform duration-500"
+                style={{ transform: `scaleX(${item.barPercent / 100})` }}
               />
             </div>
           </li>
         ))}
       </ol>
-
-      <p className="mt-6 border-t border-line pt-4 text-[11.5px] leading-relaxed text-subtle">
-        Progress is calculated from current values against each target. Bars stop at 100%;
-        the percentage text keeps the actual figure and may exceed 100%.
-      </p>
     </section>
   );
 }

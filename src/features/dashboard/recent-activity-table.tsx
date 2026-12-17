@@ -27,7 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatDateTime } from "@/lib/format";
+import { formatDate, formatTime, initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ProgrammeActivity } from "@/types/activity";
 
@@ -37,8 +37,11 @@ const COLUMNS: ColumnDef<ProgrammeActivity>[] = [
     accessorKey: "createdAt",
     header: "Date & time",
     cell: ({ row }) => (
-      <span className="tabular text-[12px] text-subtle">
-        {formatDateTime(row.original.createdAt)}
+      <span className="tabular block text-[12px] leading-snug whitespace-nowrap">
+        <span className="block text-ink">{formatDate(row.original.createdAt)}</span>
+        <span className="mt-0.5 block text-[11px] text-subtle">
+          {formatTime(row.original.createdAt)}
+        </span>
       </span>
     ),
   },
@@ -47,8 +50,14 @@ const COLUMNS: ColumnDef<ProgrammeActivity>[] = [
     accessorKey: "businessOwnerName",
     header: "Business owner",
     cell: ({ row }) => (
-      <span className="font-medium whitespace-nowrap text-ink">
-        {row.original.businessOwnerName}
+      <span className="flex items-center gap-2 whitespace-nowrap">
+        <span
+          aria-hidden
+          className="grid size-7 shrink-0 place-items-center rounded-full bg-[#EEF3FA] text-[9.5px] font-semibold text-navy-700"
+        >
+          {initials(row.original.businessOwnerName)}
+        </span>
+        <span className="font-medium text-ink">{row.original.businessOwnerName}</span>
       </span>
     ),
   },
@@ -56,16 +65,14 @@ const COLUMNS: ColumnDef<ProgrammeActivity>[] = [
     id: "businessName",
     accessorKey: "businessName",
     header: "Business name",
-    cell: ({ row }) => (
-      <span className="text-subtle">{row.original.businessName}</span>
-    ),
+    cell: ({ row }) => <span className="text-subtle">{row.original.businessName}</span>,
   },
   {
     id: "activityType",
     accessorKey: "activityType",
     header: "Activity",
     cell: ({ row }) => (
-      <span className="text-ink">{row.original.activityType}</span>
+      <span className="font-medium text-ink">{row.original.activityType}</span>
     ),
   },
   {
@@ -84,7 +91,7 @@ const COLUMNS: ColumnDef<ProgrammeActivity>[] = [
   },
   {
     id: "version",
-    header: "Content / rule version",
+    header: "Version",
     enableSorting: false,
     accessorFn: (row) =>
       [row.contentVersion, row.ruleVersion].filter(Boolean).join(" ") || "—",
@@ -94,7 +101,7 @@ const COLUMNS: ColumnDef<ProgrammeActivity>[] = [
         return <span className="text-subtle">—</span>;
       }
       return (
-        <span className="tabular flex flex-col gap-0.5 text-[11.5px] leading-snug text-subtle">
+        <span className="tabular flex flex-col gap-0.5 text-[11px] leading-snug text-subtle">
           {contentVersion ? <span>Content {contentVersion}</span> : null}
           {ruleVersion ? <span>Rule {ruleVersion}</span> : null}
         </span>
@@ -123,21 +130,16 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
       aria-labelledby="recent-activity-heading"
       className="card-surface overflow-hidden rounded-xl"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-4 sm:px-6">
-        <div>
-          <h2
-            id="recent-activity-heading"
-            className="text-[15px] font-semibold tracking-[-0.005em] text-ink"
-          >
-            Recent programme activity
-          </h2>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-subtle">
-            Latest recorded events across onboarding, guidance and referral journeys.
-          </p>
-        </div>
+      <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
+        <h2
+          id="recent-activity-heading"
+          className="text-[15px] font-semibold tracking-[-0.005em] text-navy"
+        >
+          Recent programme activity
+        </h2>
         <Link
           href="/history"
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-navy-700 transition-colors outline-none hover:bg-accent hover:text-[#1D4ED8] focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-brand-blue transition-colors duration-150 outline-none hover:bg-accent hover:text-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           View all history
           <ArrowRight aria-hidden className="size-3.5" />
@@ -149,14 +151,17 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
           <EmptyState
             icon={CalendarClock}
             title="No recent activity"
-            description="No programme events were recorded for the selected date range and partner. Try a wider date range or clear the partner filter."
+            description="No programme events were recorded for these filters."
           />
         </div>
       ) : (
-        <Table containerClassName="scrollbar-slim" className="min-w-[960px] border-collapse text-left">
+        <Table
+          containerClassName="scrollbar-slim"
+          className="border-collapse text-left"
+        >
           <caption className="sr-only">
             Recent programme activity. Sortable by date, business owner, business name,
-            activity, agent or module, and status.
+            activity, agent or module, and status. Times are shown in IST.
           </caption>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -168,10 +173,7 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
                   const column = header.column;
                   const sorted = column.getIsSorted();
                   const canSort = column.getCanSort();
-                  const content = flexRender(
-                    column.columnDef.header,
-                    header.getContext(),
-                  );
+                  const content = flexRender(column.columnDef.header, header.getContext());
                   return (
                     <TableHead
                       key={header.id}
@@ -186,16 +188,16 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
                               : undefined
                       }
                       className={cn(
-                        "h-10 px-2 text-[11.5px] font-medium whitespace-nowrap text-subtle",
+                        "h-9 px-2.5 text-[11.5px] font-medium whitespace-nowrap text-subtle",
                         index === 0 && "pl-5 sm:pl-6",
-                        index === headerGroup.headers.length - 1 && "pr-5",
+                        index === headerGroup.headers.length - 1 && "pr-5 sm:pr-6",
                       )}
                     >
                       {canSort ? (
                         <button
                           type="button"
                           onClick={column.getToggleSortingHandler()}
-                          className="-ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/50"
+                          className="-ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 transition-colors duration-150 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/50"
                         >
                           {content}
                           {sorted === "asc" ? (
@@ -226,15 +228,15 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
             {table.getRowModel().rows.map((row) => (
               <TableRow
                 key={row.id}
-                className="border-line/80 transition-colors hover:bg-[#F8FAFD]"
+                className="border-line/80 transition-colors duration-150 hover:bg-[#FAFBFD]"
               >
                 {row.getVisibleCells().map((cell, index) => (
                   <TableCell
                     key={cell.id}
                     className={cn(
-                      "px-2 py-3.5 align-middle text-[12.5px] whitespace-nowrap",
+                      "px-2.5 py-3 align-middle text-[12px] whitespace-nowrap",
                       index === 0 && "pl-5 sm:pl-6",
-                      index === row.getVisibleCells().length - 1 && "pr-5",
+                      index === row.getVisibleCells().length - 1 && "pr-5 sm:pr-6",
                     )}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

@@ -24,12 +24,12 @@ export function EmptyState({
     >
       <span
         aria-hidden
-        className="grid size-12 place-items-center rounded-xl border border-line bg-white text-navy-700 shadow-[0_1px_2px_rgba(11,31,70,0.05)]"
+        className="grid size-10 place-items-center rounded-lg bg-[#EDF2F8] text-navy-700"
       >
-        <Icon className="size-5" strokeWidth={1.8} />
+        <Icon className="size-[18px]" strokeWidth={1.8} />
       </span>
-      <h3 className="mt-4 text-[15px] font-semibold text-ink">{title}</h3>
-      <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-subtle">{description}</p>
+      <h3 className="mt-3.5 text-[14px] font-semibold text-ink">{title}</h3>
+      <p className="mt-1 max-w-md text-[12.5px] leading-relaxed text-subtle">{description}</p>
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
   );
