@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
-import { FilterSelect, type FilterOption } from "@/components/ui/filter-select";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import type { FilterOption } from "@/components/ui/filter-select";
 import { ErrorState } from "@/components/ui/error-state";
 import { RefreshButton } from "@/components/ui/refresh-button";
 import {
@@ -14,33 +14,41 @@ import {
 import { formatDateTime } from "@/lib/format";
 import { DATE_RANGE_OPTIONS } from "@/lib/programme";
 import { MetricCard } from "@/features/dashboard/metric-card";
+import { OverviewFilterMenu } from "@/features/dashboard/overview-filter-menu";
 import { OverviewSkeleton } from "@/features/dashboard/overview-skeleton";
 import { PartnerPerformanceChart } from "@/features/dashboard/partner-performance-chart";
 import { ProgressSection } from "@/features/dashboard/progress-section";
 import { RecentActivityTable } from "@/features/dashboard/recent-activity-table";
 import type { DateRangeKey } from "@/types/common";
-import type { OverviewData, OverviewFilters } from "@/types/dashboard";
+import type { MetricKey, OverviewData, OverviewFilters } from "@/types/dashboard";
+
+const CLICKABLE_METRICS = new Set<MetricKey>([
+  "consentingMsmes",
+  "profilesCompleted",
+  "referrals",
+  "escalationsHandled",
+]);
 
 const RANGE_OPTIONS: FilterOption[] = DATE_RANGE_OPTIONS.map((option) => ({
   value: option.value,
   label: option.label,
 }));
 
-function refreshCadenceLabel(): string {
-  const seconds = Math.round(AUTO_REFRESH_INTERVAL_MS / 1000);
-  if (seconds >= 60 && seconds % 60 === 0) return `${seconds / 60} min`;
-  return `${seconds}s`;
-}
-
 export function OverviewView({
   initialData,
   initialFilters,
+  initialCardData,
 }: {
   initialData: OverviewData;
   initialFilters: OverviewFilters;
+  initialCardData: OverviewData | null;
 }) {
   const pathname = usePathname();
   const [filters, setFilters] = useState<OverviewFilters>(initialFilters);
+  // Kept here so the menu survives the brief skeleton while filtered data loads.
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [progressRange, setProgressRange] = useState<DateRangeKey>("1y");
+  const [partnerRange, setPartnerRange] = useState<DateRangeKey>("1y");
 
   const params = new URLSearchParams({ range: filters.range });
   if (filters.partnerId) params.set("partner", filters.partnerId);
@@ -55,6 +63,39 @@ export function OverviewView({
     initialDataUpdatedAt: isInitialFilterState
       ? Date.parse(initialData.generatedAt)
       : undefined,
+    refetchInterval: AUTO_REFRESH_INTERVAL_MS,
+    refetchIntervalInBackground: false,
+  });
+
+  const cardApiUrl = (range: DateRangeKey) => {
+    const cardParams = new URLSearchParams({ range });
+    if (filters.partnerId) cardParams.set("partner", filters.partnerId);
+    return `/api/overview?${cardParams.toString()}`;
+  };
+  const cardInitialData = (range: DateRangeKey) =>
+    initialCardData &&
+    initialCardData.filters.range === range &&
+    initialCardData.filters.partnerId === filters.partnerId
+      ? initialCardData
+      : undefined;
+  const progressInitial = cardInitialData(progressRange);
+  const partnerInitial = cardInitialData(partnerRange);
+
+  const progressQuery = useQuery<OverviewData>({
+    queryKey: ["card-overview", progressRange, filters.partnerId],
+    queryFn: () => fetchJson<OverviewData>(cardApiUrl(progressRange)),
+    initialData: progressInitial,
+    initialDataUpdatedAt: progressInitial ? Date.parse(progressInitial.generatedAt) : undefined,
+    placeholderData: keepPreviousData,
+    refetchInterval: AUTO_REFRESH_INTERVAL_MS,
+    refetchIntervalInBackground: false,
+  });
+  const partnerQuery = useQuery<OverviewData>({
+    queryKey: ["card-overview", partnerRange, filters.partnerId],
+    queryFn: () => fetchJson<OverviewData>(cardApiUrl(partnerRange)),
+    initialData: partnerInitial,
+    initialDataUpdatedAt: partnerInitial ? Date.parse(partnerInitial.generatedAt) : undefined,
+    placeholderData: keepPreviousData,
     refetchInterval: AUTO_REFRESH_INTERVAL_MS,
     refetchIntervalInBackground: false,
   });
@@ -82,79 +123,69 @@ export function OverviewView({
   const lastUpdated = data ? `${formatDateTime(data.generatedAt)} IST` : "Loading…";
   const dataSource = data?.dataSource ?? initialData.dataSource;
   const isRefreshing = query.isFetching && !query.isPending;
+  const detailParams = new URLSearchParams();
+  if (filters.range !== "all") detailParams.set("range", filters.range);
+  if (filters.partnerId) detailParams.set("partner", filters.partnerId);
+  const detailQuery = detailParams.toString();
 
   return (
-    <div className="space-y-6">
-      <section aria-label="Dashboard filters and refresh" className="border-b border-line pb-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:items-end">
-            <FilterSelect
-              id="overview-date-range"
-              label="Date range"
-              value={filters.range}
-              onChange={(value) =>
-                applyFilters({ ...filters, range: value as DateRangeKey })
-              }
-              options={RANGE_OPTIONS}
-              className="sm:w-[172px]"
-            />
-            <FilterSelect
-              id="overview-partner"
-              label="Partner / channel"
-              value={filters.partnerId ?? "all"}
-              onChange={(value) =>
-                applyFilters({ ...filters, partnerId: value === "all" ? null : value })
-              }
-              options={partnerOptions}
-              className="sm:w-[236px]"
-            />
-          </div>
+    <div className="space-y-5">
+      <div>
+        <div className="flex flex-col gap-3 lg:min-h-[76px] lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+          <h1 className="min-w-0 text-balance text-[27px] leading-[1.2] font-bold tracking-[-0.03em] text-ink sm:text-[30px]">
+            Programme Overview
+          </h1>
 
-          <div className="flex flex-wrap items-end gap-x-4 gap-y-2.5">
-            <div className="leading-tight">
-              <p className="text-[11px] font-medium text-subtle">Last updated</p>
-              <p className="tabular mt-1 text-[12px] font-medium text-ink">{lastUpdated}</p>
-            </div>
+          <div
+            role="group"
+            aria-label="Dashboard filters and refresh"
+            className="flex shrink-0 flex-wrap items-center gap-2.5"
+          >
+            <OverviewFilterMenu
+              filters={filters}
+              rangeOptions={RANGE_OPTIONS}
+              partnerOptions={partnerOptions}
+              onChange={applyFilters}
+              open={filtersOpen}
+              onOpenChange={setFiltersOpen}
+            />
             <RefreshButton
               isRefreshing={isRefreshing}
               onClick={() => void query.refetch()}
-              className="h-9"
+              className="h-9 rounded-xl"
             />
           </div>
         </div>
 
-        <div className="mt-3 flex flex-col gap-1.5 text-[11.5px] leading-relaxed text-subtle sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          {dataSource === "demo" ? (
-            <span className="inline-flex items-start gap-1.5 sm:items-center">
-              <span
-                aria-hidden
-                className="mt-[5px] size-1.5 shrink-0 rounded-full bg-[#D99A2B] sm:mt-0"
-              />
-              <span>
-                <span className="font-medium text-[#835A16]">Demo data</span> — illustrative
-                figures, not verified programme outcomes.
-              </span>
+        <div className="mt-1.5 flex flex-col gap-1.5 lg:mt-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+          <p className="max-w-2xl text-[13px] leading-relaxed text-subtle">
+            Monitor MSME onboarding, engagement, outcomes and programme performance.
+          </p>
+          <p className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 self-end text-[11.5px] leading-snug text-subtle lg:self-auto lg:pt-0.5">
+            {dataSource === "live" ? (
+              <>
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    aria-hidden
+                    className="size-1.5 shrink-0 rounded-full bg-success"
+                  />
+                  <span className="font-medium text-[#0F7A50]">Live database</span>
+                </span>
+                <span aria-hidden>·</span>
+              </>
+            ) : null}
+            <span>
+              Last updated{" "}
+              <span className="tabular font-medium text-ink">{lastUpdated}</span>
             </span>
-          ) : (
-            <span className="inline-flex items-start gap-1.5 sm:items-center">
-              <span
-                aria-hidden
-                className="mt-[5px] size-1.5 shrink-0 rounded-full bg-success sm:mt-0"
-              />
-              <span>
-                <span className="font-medium text-[#0F7A50]">Live database</span> — figures
-                reflect records at the last update.
-              </span>
-            </span>
-          )}
-          <span className="shrink-0">Auto-refresh every {refreshCadenceLabel()}</span>
+          </p>
         </div>
-      </section>
+      </div>
 
       {query.isError && data ? (
         <ErrorState
           title="Refresh failed — showing the last loaded snapshot"
-          description={`${errorMessage(query.error)} Last successful update: ${formatDateTime(data.generatedAt)} IST. No demo data has been substituted.`}
+          description={`${errorMessage(query.error)} Last successful update: ${formatDateTime(data.generatedAt)} IST.`}
           action={
             <button
               type="button"
@@ -172,12 +203,12 @@ export function OverviewView({
       ) : query.isError && !data ? (
         <ErrorState
           title="Programme data unavailable"
-          description={`${errorMessage(query.error)} No demo data has been substituted.`}
+          description={errorMessage(query.error)}
           action={
             <button
               type="button"
               onClick={() => void query.refetch()}
-              className="inline-flex h-9 items-center rounded-lg bg-navy px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
+              className="inline-flex h-9 items-center rounded-lg bg-brand-blue px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
             >
               Retry
             </button>
@@ -186,25 +217,40 @@ export function OverviewView({
       ) : data ? (
         <div
           key={`${data.filters.range}-${data.filters.partnerId ?? "all"}`}
-          className="view-reveal space-y-6"
+          className="view-reveal space-y-5"
         >
-          <section aria-labelledby="scorecard-heading" className="space-y-3">
-            <h2
-              id="scorecard-heading"
-              className="text-[15px] font-semibold tracking-[-0.005em] text-navy"
-            >
+          <section aria-labelledby="scorecard-heading">
+            <h2 id="scorecard-heading" className="sr-only">
               Programme scorecard
             </h2>
-            <div className="card-surface grid gap-px overflow-hidden rounded-xl bg-line sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {data.metrics.map((metric) => (
-                <MetricCard key={metric.key} metric={metric} />
+                <MetricCard
+                  key={metric.key}
+                  metric={metric}
+                  href={
+                    CLICKABLE_METRICS.has(metric.key)
+                      ? `/overview/${metric.key}${detailQuery ? `?${detailQuery}` : ""}`
+                      : undefined
+                  }
+                />
               ))}
             </div>
           </section>
 
           <div className="grid gap-4 lg:grid-cols-12">
-            <ProgressSection items={data.progress} />
-            <PartnerPerformanceChart data={data.partnerPerformance} />
+            <ProgressSection
+              items={progressQuery.data?.progress ?? []}
+              range={progressRange}
+              onRangeChange={setProgressRange}
+              isLoading={progressQuery.isFetching}
+            />
+            <PartnerPerformanceChart
+              data={partnerQuery.data?.partnerPerformance ?? []}
+              range={partnerRange}
+              onRangeChange={setPartnerRange}
+              isLoading={partnerQuery.isFetching}
+            />
           </div>
 
           <RecentActivityTable activities={data.recentActivity} />

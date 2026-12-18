@@ -23,13 +23,11 @@ test.describe("Programme Overview", () => {
   test("shows demo data, eight KPIs, programme progress, partner chart and recent activity", async ({
     page,
   }) => {
-    await expect(
-      page.getByText("illustrative figures, not verified programme outcomes."),
-    ).toBeVisible();
-    await expect(page.getByText("Auto-refresh every 30s")).toBeVisible();
+    await expect(page.getByText(/Last updated/)).toBeVisible();
 
     const cards = overviewCards(page);
     await expect(cards).toHaveCount(8);
+    await expect(page.getByRole("link", { name: /^View .* details$/ })).toHaveCount(4);
 
     const expectedCards = [
       ["Consenting MSMEs", "214", "Target 500", "43% of target"],
@@ -112,6 +110,7 @@ test.describe("Programme Overview", () => {
     const rangeResponse = page.waitForResponse((res) =>
       res.url().includes("/api/overview") && res.url().includes("range=7d"),
     );
+    await page.getByRole("button", { name: "Filter programme data" }).click();
     await chooseOption(page, "overview-date-range", "Last 7 days");
     const firstResponse = await rangeResponse;
     expect(firstResponse.status()).toBe(200);
@@ -152,6 +151,7 @@ test.describe("Programme Overview", () => {
       page.getByRole("heading", { name: "Programme Overview", level: 1 }),
     ).toBeVisible();
     await expect(overviewCards(page).nth(0)).toContainText("8");
+    await page.getByRole("button", { name: "Filter programme data" }).click();
     await expect(page.locator("#overview-date-range")).toContainText("Last 7 days");
     await expect(page.locator("#overview-partner")).toContainText("Partner B");
   });
@@ -195,7 +195,6 @@ test.describe("Programme Overview", () => {
       "Refresh failed — showing the last loaded snapshot",
     );
     await expect(page.locator('main [role="alert"]')).toContainText("Simulated outage");
-    await expect(page.locator('main [role="alert"]')).toContainText("No demo data has been substituted.");
     await expect(overviewCards(page).nth(0)).toContainText("214");
 
     await page.unroute(/\/api\/overview\?/);
@@ -224,9 +223,9 @@ test.describe("Programme Overview", () => {
       }),
     );
 
+    await page.getByRole("button", { name: "Filter programme data" }).click();
     await chooseOption(page, "overview-date-range", "Last 7 days");
     await expect(page.locator('main [role="alert"]')).toContainText("Programme data unavailable");
-    await expect(page.locator('main [role="alert"]')).toContainText("No demo data has been substituted.");
     await expect(overviewCards(page)).toHaveCount(0);
     await expect(page.locator(".recharts-bar-rectangle path")).toHaveCount(0);
 
@@ -239,6 +238,106 @@ test.describe("Programme Overview", () => {
     await expect(page.locator('main [role="alert"]')).toHaveCount(0);
     await expect(overviewCards(page)).toHaveCount(8);
     await expect(overviewCards(page).nth(0)).toContainText("30");
+  });
+
+  test("progress and partner cards have independent range controls", async ({ page }) => {
+    const progress = page.locator(
+      'section[aria-labelledby="programme-progress-heading"]',
+    );
+    const partner = page.locator(
+      'section[aria-labelledby="partner-performance-heading"]',
+    );
+    await expect(progress.getByRole("button", { name: /Days|Months|Year/ })).toHaveCount(4);
+    await expect(partner.getByRole("button", { name: /Days|Months|Year/ })).toHaveCount(4);
+    await expect(progress.getByRole("button", { name: "1 Year" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    const progressResponse = page.waitForResponse(
+      (res) =>
+        res.url().includes("/api/overview?") &&
+        new URL(res.url()).searchParams.get("range") === "7d",
+    );
+    await progress.getByRole("button", { name: "7 Days" }).click();
+    expect((await progressResponse).status()).toBe(200);
+    await expect(progress.locator("ol li").first()).toContainText("30 / 500");
+    await expect(progress.locator("ol li").first()).toContainText("6%");
+    await expect(progress.getByRole("button", { name: "7 Days" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    // The KPI cards and the partner chart keep their own ranges.
+    await expect(overviewCards(page).nth(0)).toContainText("214");
+    await expect(partner).toContainText("214 onboarded");
+
+    const partnerResponse = page.waitForResponse(
+      (res) =>
+        res.url().includes("/api/overview?") &&
+        new URL(res.url()).searchParams.get("range") === "6m",
+    );
+    await partner.getByRole("button", { name: "6 Months" }).click();
+    expect((await partnerResponse).status()).toBe(200);
+    await expect(partner).toContainText("201 onboarded");
+    await expect(partner.getByRole("button", { name: "6 Months" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(progress.locator("ol li").first()).toContainText("30 / 500");
+    await expect(overviewCards(page).nth(0)).toContainText("214");
+  });
+
+  test("KPI cards open related lists and keep the active filters", async ({ page }) => {
+    await expect(
+      page.getByRole("heading", { name: "Pilot targets on track" }),
+    ).toHaveCount(0);
+
+    await page.getByRole("link", { name: "View Profiles Completed details" }).click();
+    await expect(page).toHaveURL(/\/overview\/profilesCompleted$/);
+    await expect(
+      page.getByRole("heading", { name: "Profiles Completed", level: 1 }),
+    ).toBeVisible();
+    const profiles = page.locator('section[aria-labelledby="metric-detail-heading"]');
+    await expect(profiles.locator("tbody tr")).toHaveCount(3);
+    await expect(profiles.locator("tbody tr").first()).toContainText("Rajesh Kumar");
+    await expect(profiles.locator("tbody tr").first()).toContainText("Kumar Textiles");
+    await expect(profiles.locator("tbody tr").first()).toContainText(
+      "Textile manufacturing",
+    );
+    await expect(profiles.locator("tbody tr").first()).toContainText(
+      "Kanpur, Uttar Pradesh",
+    );
+    await expect(profiles.locator("tbody tr").first()).toContainText(
+      "rajesh.kumar@example.com",
+    );
+    await expect(profiles.locator("tbody tr").first()).toContainText("+91 98765 43210");
+    await expect(page.getByRole("link", { name: "Back to overview" })).toHaveAttribute(
+      "href",
+      "/",
+    );
+
+    await page.goto("/");
+    await page.getByRole("link", { name: "View Escalations Handled details" }).click();
+    await expect(page).toHaveURL(/\/overview\/escalationsHandled$/);
+    const escalations = page.locator('section[aria-labelledby="metric-detail-heading"]');
+    await expect(escalations.locator("tbody tr")).toHaveCount(2);
+    await expect(escalations.locator("tbody tr").nth(0)).toContainText("Escalated");
+    await expect(escalations.locator("tbody tr").nth(1)).toContainText("Resolved");
+
+    await page.goto("/");
+    await page.getByRole("button", { name: "Filter programme data" }).click();
+    await chooseOption(page, "overview-date-range", "Last 7 days");
+    await page.keyboard.press("Escape");
+    await page.getByRole("link", { name: /View Institutional \/ Market Referrals details/ }).click();
+    await expect(page).toHaveURL(/\/overview\/referrals\?range=7d$/);
+    const referrals = page.locator('section[aria-labelledby="metric-detail-heading"]');
+    await expect(referrals.locator("tbody tr")).toHaveCount(4);
+    await expect(referrals).toContainText("Institutional referral created");
+    await expect(page.getByRole("link", { name: "Back to overview" })).toHaveAttribute(
+      "href",
+      "/?range=7d",
+    );
   });
 
   test("sidebar navigation, active state and desktop collapse work", async ({

@@ -30,11 +30,11 @@ const TONES: Record<string, Tone> = {
     icon: CheckCircle2,
   },
   active: {
-    className: "border-[#C9DBFF] bg-[#EAF1FF] text-[#1D4ED8]",
+    className: "border-[#BFDBFE] bg-[#EFF6FF] text-[#2563EB]",
     icon: CircleDot,
   },
   in_progress: {
-    className: "border-[#C9DBFF] bg-[#EAF1FF] text-[#1D4ED8]",
+    className: "border-[#BFDBFE] bg-[#EFF6FF] text-[#2563EB]",
     icon: Clock3,
   },
   escalated: {
@@ -42,7 +42,7 @@ const TONES: Record<string, Tone> = {
     icon: TriangleAlert,
   },
   referred: {
-    className: "border-[#D3DCF3] bg-[#EEF1FA] text-[#173A70]",
+    className: "border-[#D3DCF3] bg-[#EEF1FA] text-[#2563EB]",
     icon: ArrowUpRight,
   },
   pending: {

@@ -4,6 +4,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   LabelList,
   ResponsiveContainer,
   Tooltip,
@@ -11,11 +12,24 @@ import {
   YAxis,
 } from "recharts";
 import { BarChart3 } from "lucide-react";
+import { CardRangeToggle } from "@/features/dashboard/card-range-toggle";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import type { DateRangeKey } from "@/types/common";
 import type { PartnerPerformance } from "@/types/dashboard";
 
-export function PartnerPerformanceChart({ data }: { data: PartnerPerformance[] }) {
+export function PartnerPerformanceChart({
+  data,
+  range,
+  onRangeChange,
+  isLoading = false,
+}: {
+  data: PartnerPerformance[];
+  range: DateRangeKey;
+  onRangeChange: (range: DateRangeKey) => void;
+  isLoading?: boolean;
+}) {
   const total = data.reduce((sum, partner) => sum + partner.onboardedCount, 0);
   const summary = data
     .map((partner) => `${partner.name} (${partner.channel}): ${formatNumber(partner.onboardedCount)}`)
@@ -24,18 +38,24 @@ export function PartnerPerformanceChart({ data }: { data: PartnerPerformance[] }
   return (
     <section
       aria-labelledby="partner-performance-heading"
-      className="card-surface flex flex-col rounded-xl p-5 sm:p-6 lg:col-span-5"
+      aria-busy={isLoading}
+      className="card-surface flex flex-col rounded-2xl p-5 sm:p-6 lg:col-span-5 xl:col-span-6"
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
         <h2
           id="partner-performance-heading"
-          className="text-[15px] font-semibold tracking-[-0.005em] text-navy"
+          className="text-[16px] font-bold tracking-[-0.02em] text-ink"
         >
           Partner performance
         </h2>
-        <span className="tabular inline-flex h-6 shrink-0 items-center rounded-md bg-muted px-2 text-[11px] font-medium text-subtle">
+        <span className="tabular inline-flex h-7 shrink-0 items-center rounded-lg bg-[#F1F5F9] px-2.5 text-[11px] font-semibold text-[#2563EB]">
           {formatNumber(total)} onboarded
         </span>
+        <CardRangeToggle
+          value={range}
+          onChange={onRangeChange}
+          label="Partner performance time range"
+        />
       </div>
 
       {data.length === 0 ? (
@@ -50,43 +70,46 @@ export function PartnerPerformanceChart({ data }: { data: PartnerPerformance[] }
           <div
             role="img"
             aria-label={`Bar chart of consenting MSMEs by partner. ${summary}.`}
-            className="mt-4 h-[300px] w-full"
+            className={cn(
+              "mt-4 h-[300px] w-full transition-opacity duration-150",
+              isLoading && "opacity-50",
+            )}
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}
-                margin={{ top: 22, right: 4, left: -14, bottom: 0 }}
-                barCategoryGap="28%"
+                margin={{ top: 24, right: 2, left: -16, bottom: 0 }}
+                barCategoryGap="30%"
               >
-                <CartesianGrid vertical={false} stroke="#E9EEF5" />
+                <CartesianGrid vertical={false} stroke="#E2E8F0" />
                 <XAxis
                   dataKey="name"
                   tickLine={false}
                   axisLine={false}
                   tickMargin={10}
                   interval="preserveStartEnd"
-                  tick={{ fill: "#5F6F86", fontSize: 11.5 }}
+                  tick={{ fill: "#64748B", fontSize: 11.5 }}
                 />
                 <YAxis
                   allowDecimals={false}
                   tickLine={false}
                   axisLine={false}
-                  width={46}
-                  tick={{ fill: "#5F6F86", fontSize: 10.5 }}
+                  width={44}
+                  tick={{ fill: "#64748B", fontSize: 10.5 }}
                   tickFormatter={(value) => formatNumber(Number(value))}
                 />
                 <Tooltip
                   cursor={{ fill: "rgba(37, 99, 235, 0.05)" }}
                   contentStyle={{
-                    borderRadius: 8,
+                    borderRadius: 12,
                     border: "1px solid #E2E8F0",
-                    boxShadow: "0 10px 24px -16px rgba(11, 31, 70, 0.3)",
+                    boxShadow: "0 16px 30px -20px rgba(0, 0, 0, 0.1)",
                     padding: "9px 11px",
                     fontSize: 12,
                     background: "#FFFFFF",
                   }}
-                  labelStyle={{ color: "#172B4D", fontWeight: 600, marginBottom: 2 }}
-                  itemStyle={{ color: "#173A70", padding: 0 }}
+                  labelStyle={{ color: "#020817", fontWeight: 600, marginBottom: 2 }}
+                  itemStyle={{ color: "#2563EB", padding: 0 }}
                   formatter={(value) => [formatNumber(Number(value)), "Consenting MSMEs"]}
                   labelFormatter={(label) => {
                     const partner = data.find((entry) => entry.name === String(label));
@@ -96,17 +119,23 @@ export function PartnerPerformanceChart({ data }: { data: PartnerPerformance[] }
                 <Bar
                   dataKey="onboardedCount"
                   name="Consenting MSMEs"
-                  fill="#173A70"
-                  activeBar={{ fill: "#2563EB" }}
-                  radius={[4, 4, 0, 0]}
-                  maxBarSize={44}
+                  fill="#2563EB"
+                  activeBar={{ fill: "#1D4ED8" }}
+                  radius={[7, 7, 7, 7]}
+                  maxBarSize={38}
                   animationDuration={500}
                 >
+                  {data.map((partner, index) => (
+                    <Cell
+                      key={partner.id}
+                      fill={index % 2 === 0 ? "#2563EB" : "#90C7FE"}
+                    />
+                  ))}
                   <LabelList
                     dataKey="onboardedCount"
                     position="top"
-                    offset={6}
-                    fill="#173A70"
+                    offset={7}
+                    fill="#2563EB"
                     fontSize={11.5}
                     fontWeight={600}
                     formatter={(value) => formatNumber(Number(value))}

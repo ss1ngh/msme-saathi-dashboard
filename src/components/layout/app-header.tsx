@@ -14,9 +14,27 @@ import type { DataConnectionState } from "@/types/common";
 
 type Crumb = { label: string; href?: string };
 
+const METRIC_CRUMB_LABELS: Record<string, string> = {
+  consentingMsmes: "Consenting MSMEs",
+  profilesCompleted: "Profiles Completed",
+  creditReadinessPacks: "Credit-Readiness Packs",
+  complianceChecklists: "Compliance Checklists",
+  referrals: "Referrals",
+  escalationsHandled: "Escalations Handled",
+  timeToActionReduction: "Time to Next Relevant Action",
+  advisedStepRate: "Advised Steps",
+};
+
 function getCrumbs(pathname: string): Crumb[] {
   if (pathname === "/") {
     return [{ label: "Programme" }, { label: "Overview" }];
+  }
+  if (pathname.startsWith("/overview/")) {
+    return [
+      { label: "Programme" },
+      { label: "Overview", href: "/" },
+      { label: METRIC_CRUMB_LABELS[pathname.split("/")[2] ?? ""] ?? "Metric details" },
+    ];
   }
   if (pathname === "/history") {
     return [{ label: "Programme" }, { label: "Interaction History" }];
@@ -32,15 +50,9 @@ function getCrumbs(pathname: string): Crumb[] {
 }
 
 const STATE_COPY: Record<
-  DataConnectionState,
+  Exclude<DataConnectionState, "demo">,
   { label: string; shortLabel: string; className: string; dot: string }
 > = {
-  demo: {
-    label: "Demo data",
-    shortLabel: "Demo",
-    className: "border-[#EAD7B4] bg-[#FFFBF4] text-[#7A5516]",
-    dot: "bg-[#D99A2B]",
-  },
   live: {
     label: "Live database",
     shortLabel: "Live",
@@ -64,11 +76,11 @@ export function AppHeader({
 }) {
   const pathname = usePathname();
   const crumbs = getCrumbs(pathname);
-  const state = STATE_COPY[connectionState];
+  const state = connectionState === "demo" ? null : STATE_COPY[connectionState];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-canvas">
-      <div className="flex h-[60px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-sm lg:hidden">
+      <div className="flex h-[68px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-2">
           <Button
             type="button"
@@ -76,11 +88,11 @@ export function AppHeader({
             size="icon"
             onClick={onOpenMobile}
             aria-label="Open navigation"
-            className="mr-0.5 size-8 border-line bg-white text-ink hover:bg-muted lg:hidden"
+            className="mr-0.5 size-9 rounded-xl border-line bg-white text-navy hover:bg-muted lg:hidden"
           >
             <Menu aria-hidden className="size-[17px]" />
           </Button>
-          <nav aria-label="Breadcrumb" className="min-w-0">
+          <nav aria-label="Breadcrumb" className="min-w-0 lg:hidden">
             <ol className="flex items-center gap-1.5 text-[12.5px]">
               {crumbs.map((crumb, index) => {
                 const isLast = index === crumbs.length - 1;
@@ -125,17 +137,19 @@ export function AppHeader({
         </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <span
-            className={cn(
-              "inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium",
-              state.className,
-            )}
-            title={state.label}
-          >
-            <span aria-hidden className={cn("size-1.5 rounded-full", state.dot)} />
-            <span className="hidden sm:inline">{state.label}</span>
-            <span className="sm:hidden">{state.shortLabel}</span>
-          </span>
+          {state ? (
+            <span
+              className={cn(
+                "inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium",
+                state.className,
+              )}
+              title={state.label}
+            >
+              <span aria-hidden className={cn("size-1.5 rounded-full", state.dot)} />
+              <span className="hidden sm:inline">{state.label}</span>
+              <span className="sm:hidden">{state.shortLabel}</span>
+            </span>
+          ) : null}
 
           <Tooltip>
             <TooltipTrigger
@@ -144,7 +158,7 @@ export function AppHeader({
                   tabIndex={0}
                   role="img"
                   aria-label="Notifications are not connected in this build"
-                  className="hidden size-8 items-center justify-center rounded-full text-subtle outline-none transition-colors duration-150 hover:bg-white hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/50 sm:inline-flex"
+                  className="hidden size-9 items-center justify-center rounded-full border border-line bg-white text-subtle shadow-[0_6px_18px_-12px_rgba(11,31,70,0.35)] outline-none transition-colors duration-150 hover:bg-muted hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/40 sm:inline-flex"
                 />
               }
             >
@@ -155,17 +169,19 @@ export function AppHeader({
             </TooltipContent>
           </Tooltip>
 
-          <span aria-hidden className="hidden h-5 w-px bg-line sm:block" />
+          <span aria-hidden className="hidden h-6 w-px bg-line sm:block" />
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <span
               aria-hidden
-              className="grid size-8 place-items-center rounded-full bg-navy text-[10.5px] font-semibold text-white"
+              className="grid size-9 place-items-center rounded-full bg-[#2563eb] text-[10.5px] font-bold text-white shadow-sm"
             >
               PA
             </span>
             <div className="hidden leading-tight xl:block">
-              <p className="text-[12px] font-medium text-ink">Programme Administrator</p>
+              <p className="text-[12.5px] font-semibold text-ink">
+                Programme Administrator
+              </p>
               <p className="mt-0.5 text-[10.5px] text-subtle">SIDBI review</p>
             </div>
           </div>

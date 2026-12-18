@@ -19,11 +19,19 @@ import type { Conversation } from "@/types/conversation";
 import type {
   BusinessOwnerQuery,
   DashboardMetric,
+  MetricKey,
   OverviewData,
+  OverviewFilters,
   PartnerPerformance,
   ProgrammeProgressItem,
 } from "@/types/dashboard";
-import type { ProgrammeActivity } from "@/types/activity";
+import type { ActivityType, ProgrammeActivity } from "@/types/activity";
+import {
+  METRIC_DETAIL_PAGE_SIZE,
+  type MetricDetail,
+  type MetricDetailActivity,
+  type MetricDetailOwner,
+} from "@/types/metric-detail";
 import type {
   ConversationStatus,
   DataSourceKind,
@@ -32,6 +40,8 @@ import type {
 
 const RANGE_FACTOR: Record<DateRangeKey, number> = {
   all: 1,
+  "1y": 1,
+  "6m": 0.94,
   "90d": 0.82,
   "30d": 0.43,
   "7d": 0.14,
@@ -39,6 +49,8 @@ const RANGE_FACTOR: Record<DateRangeKey, number> = {
 
 const RANGE_RATE_DELTA: Record<DateRangeKey, number> = {
   all: 0,
+  "1y": 0,
+  "6m": -0.5,
   "90d": -1,
   "30d": -2,
   "7d": -3,
@@ -46,6 +58,8 @@ const RANGE_RATE_DELTA: Record<DateRangeKey, number> = {
 
 const RANGE_DAYS: Record<DateRangeKey, number | null> = {
   all: null,
+  "1y": 365,
+  "6m": 180,
   "90d": 90,
   "30d": 30,
   "7d": 7,
@@ -346,6 +360,147 @@ function filterConversationsForOwner(
     .sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt));
 }
 
+export const METRIC_ACTIVITY_TYPES: Record<MetricKey, ActivityType[]> = {
+  consentingMsmes: [],
+  profilesCompleted: [],
+  creditReadinessPacks: ["Credit-readiness pack generated"],
+  complianceChecklists: ["Compliance checklist generated"],
+  referrals: ["Institutional referral created", "Market access guidance requested"],
+  escalationsHandled: [
+    "Counsellor escalation raised",
+    "Counsellor escalation resolved",
+  ],
+  timeToActionReduction: [
+    "Business profile completed",
+    "Compliance checklist generated",
+    "Credit-readiness pack generated",
+    "Market access guidance requested",
+    "Business Setup pack completed",
+    "Institutional referral created",
+  ],
+  advisedStepRate: [],
+};
+
+export const OWNER_METRIC_KEYS: MetricKey[] = [
+  "consentingMsmes",
+  "profilesCompleted",
+  "advisedStepRate",
+];
+
+function buildDemoMetricDetail(
+  dataset: DemoDataset,
+  metricKey: MetricKey,
+  filters: OverviewFilters,
+  page: number,
+): MetricDetail {
+  const generatedAt = dataset.now.toISOString();
+  const partnerById = new Map(dataset.partners.map((partner) => [partner.id, partner]));
+  const ownerById = new Map(dataset.owners.map((owner) => [owner.id, owner]));
+  const rangeStart = getDemoRangeStart(filters.range, dataset.now);
+
+  const activitiesInScope = dataset.activities.filter((activity) => {
+    const owner = ownerById.get(activity.businessOwnerId);
+    if (!owner) return false;
+    if (filters.partnerId && owner.partnerId !== filters.partnerId) return false;
+    return !rangeStart || new Date(activity.createdAt) >= rangeStart;
+  });
+
+  const paginate = <T,>(items: T[]) => {
+    const total = items.length;
+    const totalPages = Math.ceil(total / METRIC_DETAIL_PAGE_SIZE);
+    const currentPage = totalPages === 0 ? 1 : Math.min(Math.max(1, page), totalPages);
+    const start = (currentPage - 1) * METRIC_DETAIL_PAGE_SIZE;
+    return {
+      items: items.slice(start, start + METRIC_DETAIL_PAGE_SIZE),
+      total,
+      page: currentPage,
+      totalPages,
+    };
+  };
+
+  const base = {
+    dataSource: "demo" as const,
+    generatedAt,
+    filters,
+    metricKey,
+    pageSize: METRIC_DETAIL_PAGE_SIZE,
+  };
+
+  if (OWNER_METRIC_KEYS.includes(metricKey)) {
+    let owners: MetricDetailOwner[];
+
+    if (metricKey === "consentingMsmes") {
+      owners = dataset.owners
+        .filter((owner) => {
+          if (filters.partnerId && owner.partnerId !== filters.partnerId) return false;
+          return !rangeStart || new Date(owner.createdAt) >= rangeStart;
+        })
+        .map((owner) => ({
+          ...owner,
+          partnerName: partnerById.get(owner.partnerId)?.name ?? owner.partnerId,
+          reference: "Owner onboarded",
+          referenceAt: owner.createdAt,
+        }));
+    } else {
+      // Activities are newest first, so the first match per owner is the latest one.
+      const latestByOwner = new Map<string, ProgrammeActivity>();
+      activitiesInScope.forEach((activity) => {
+        const qualifies =
+          metricKey === "profilesCompleted"
+            ? activity.activityType === "Business profile completed"
+            : activity.status === "completed" &&
+              activity.activityType !== "Business profile completed";
+        if (!qualifies || latestByOwner.has(activity.businessOwnerId)) return;
+        latestByOwner.set(activity.businessOwnerId, activity);
+      });
+
+      owners = [...latestByOwner.values()].flatMap((activity) => {
+        const owner = ownerById.get(activity.businessOwnerId);
+        if (!owner) return [];
+        return [
+          {
+            ...owner,
+            partnerName: partnerById.get(owner.partnerId)?.name ?? owner.partnerId,
+            reference: activity.activityType,
+            referenceAt: activity.createdAt,
+          },
+        ];
+      });
+    }
+
+    owners.sort(
+      (a, b) =>
+        (b.referenceAt ?? "").localeCompare(a.referenceAt ?? "") ||
+        a.name.localeCompare(b.name),
+    );
+    const result = paginate(owners);
+    return { ...base, ...result, kind: "owners" };
+  }
+
+  const allowedTypes = new Set(METRIC_ACTIVITY_TYPES[metricKey]);
+  const rows: MetricDetailActivity[] = activitiesInScope
+    .filter((activity) => allowedTypes.has(activity.activityType))
+    .flatMap((activity) => {
+      const owner = ownerById.get(activity.businessOwnerId);
+      if (!owner) return [];
+      return [
+        {
+          ...activity,
+          ownerPhone: owner.phone,
+          ownerEmail: owner.email,
+          ownerLocation: owner.location,
+          ownerIndustry: owner.industry,
+          partnerName: partnerById.get(owner.partnerId)?.name ?? owner.partnerId,
+        },
+      ];
+    })
+    .sort(
+      (a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id),
+    );
+  const result = paginate(rows);
+  return { ...base, ...result, kind: "activities" };
+}
+
 export type DemoRepositoryOptions = {
   now?: () => Date;
 };
@@ -403,6 +558,10 @@ export function createDemoRepository(
         partnerPerformance,
         recentActivity,
       };
+    },
+
+    async getMetricDetail(metricKey, filters, page) {
+      return buildDemoMetricDetail(buildDemoDataset(now()), metricKey, filters, page);
     },
 
     async searchBusinessOwners(query) {

@@ -53,7 +53,7 @@ const COLUMNS: ColumnDef<ProgrammeActivity>[] = [
       <span className="flex items-center gap-2 whitespace-nowrap">
         <span
           aria-hidden
-          className="grid size-7 shrink-0 place-items-center rounded-full bg-[#EEF3FA] text-[9.5px] font-semibold text-navy-700"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-[#EFF6FF] text-[10px] font-bold text-[#2563EB]"
         >
           {initials(row.original.businessOwnerName)}
         </span>
@@ -128,18 +128,18 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
   return (
     <section
       aria-labelledby="recent-activity-heading"
-      className="card-surface overflow-hidden rounded-xl"
+      className="card-surface overflow-hidden rounded-2xl"
     >
-      <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
+      <div className="flex items-center justify-between gap-3 px-5 py-5 sm:px-6">
         <h2
           id="recent-activity-heading"
-          className="text-[15px] font-semibold tracking-[-0.005em] text-navy"
+          className="text-[16px] font-bold tracking-[-0.02em] text-ink"
         >
           Recent programme activity
         </h2>
         <Link
           href="/history"
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-brand-blue transition-colors duration-150 outline-none hover:bg-accent hover:text-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-blue px-3 text-[11.5px] font-semibold text-white transition-colors duration-150 outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           View all history
           <ArrowRight aria-hidden className="size-3.5" />
@@ -205,7 +205,7 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
                           ) : sorted === "desc" ? (
                             <ArrowDown aria-hidden className="size-3 text-navy-700" />
                           ) : (
-                            <ChevronsUpDown aria-hidden className="size-3 text-[#A3B0C2]" />
+                            <ChevronsUpDown aria-hidden className="size-3 text-[#A9B6AE]" />
                           )}
                           <span className="sr-only">
                             {sorted === "asc"
@@ -228,7 +228,7 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
             {table.getRowModel().rows.map((row) => (
               <TableRow
                 key={row.id}
-                className="border-line/80 transition-colors duration-150 hover:bg-[#FAFBFD]"
+                className="border-line/80 transition-colors duration-150 hover:bg-[#F8FAFC]"
               >
                 {row.getVisibleCells().map((cell, index) => (
                   <TableCell

@@ -34,8 +34,10 @@ test.describe("Mobile experience", () => {
     const secondBox = await cards.nth(1).boundingBox();
     expect(firstBox && secondBox && secondBox.y > firstBox.y + firstBox.height - 2).toBe(true);
     await expect(cards.nth(0)).toContainText("214");
+    await page.getByRole("button", { name: "Filter programme data" }).click();
     await expect(page.locator("#overview-date-range")).toBeVisible();
     await expect(page.locator("#overview-partner")).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: "Refresh data" })).toBeVisible();
   });
 
@@ -52,7 +54,6 @@ test.describe("Mobile experience", () => {
       "page",
     );
     await expect(drawer).toContainText("Programme Dashboard");
-    await expect(drawer).toContainText("Demo data");
 
     await drawer.getByRole("link", { name: "Interaction History" }).click();
     await page.waitForURL("**/history");

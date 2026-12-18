@@ -5,15 +5,18 @@ import type {
 } from "@/types/common";
 import type { ProgrammeActivity } from "@/types/activity";
 
-export type MetricKey =
-  | "consentingMsmes"
-  | "profilesCompleted"
-  | "creditReadinessPacks"
-  | "complianceChecklists"
-  | "referrals"
-  | "escalationsHandled"
-  | "timeToActionReduction"
-  | "advisedStepRate";
+export const METRIC_KEYS = [
+  "consentingMsmes",
+  "profilesCompleted",
+  "creditReadinessPacks",
+  "complianceChecklists",
+  "referrals",
+  "escalationsHandled",
+  "timeToActionReduction",
+  "advisedStepRate",
+] as const;
+
+export type MetricKey = (typeof METRIC_KEYS)[number];
 
 export type ProgressKey =
   | "consentingMsmes"

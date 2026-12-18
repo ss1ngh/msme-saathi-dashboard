@@ -5,7 +5,12 @@ import { getRangeStartDate } from "@/lib/programme";
 import type {
   AggregatedTotals,
 } from "@/lib/repositories/demo-repository";
-import { buildMetrics, buildProgressItems } from "@/lib/repositories/demo-repository";
+import {
+  METRIC_ACTIVITY_TYPES,
+  OWNER_METRIC_KEYS,
+  buildMetrics,
+  buildProgressItems,
+} from "@/lib/repositories/demo-repository";
 import type { ProgrammeRepository } from "@/lib/repositories/types";
 import type { ProgrammeActivity } from "@/types/activity";
 import type {
@@ -21,10 +26,17 @@ import type {
 import type {
   BusinessOwnerQuery,
   BusinessOwnerSortField,
+  MetricKey,
   OverviewData,
   Partner,
   PartnerPerformance,
 } from "@/types/dashboard";
+import {
+  METRIC_DETAIL_PAGE_SIZE,
+  type MetricDetail,
+  type MetricDetailActivity,
+  type MetricDetailOwner,
+} from "@/types/metric-detail";
 import type {
   AgentModule,
   ConversationStatus,
@@ -109,6 +121,20 @@ type ActivityRow = {
   rule_version: string | null;
 };
 
+type DetailOwnerRow = OwnerRow & {
+  partner_name: string;
+  reference: string;
+  reference_at: Date | string | null;
+};
+
+type DetailActivityRow = ActivityRow & {
+  owner_phone: string;
+  owner_email: string;
+  owner_location: string;
+  owner_industry: string;
+  partner_name: string;
+};
+
 const SORT_COLUMNS: Record<BusinessOwnerSortField, string> = {
   name: "b.name",
   businessName: "b.business_name",
@@ -189,6 +215,26 @@ function mapMessage(row: MessageRow): Message {
     timestamp: iso(row.created_at),
     ...(Array.isArray(sources) && sources.length ? { sources } : {}),
     ...(metadata ? { metadata } : {}),
+  };
+}
+
+function mapDetailOwner(row: DetailOwnerRow): MetricDetailOwner {
+  return {
+    ...mapOwner(row),
+    partnerName: row.partner_name,
+    reference: row.reference,
+    referenceAt: row.reference_at ? iso(row.reference_at) : null,
+  };
+}
+
+function mapDetailActivity(row: DetailActivityRow): MetricDetailActivity {
+  return {
+    ...mapActivity(row),
+    ownerPhone: row.owner_phone,
+    ownerEmail: row.owner_email,
+    ownerLocation: row.owner_location,
+    ownerIndustry: row.owner_industry,
+    partnerName: row.partner_name,
   };
 }
 
@@ -288,7 +334,7 @@ export function createLiveRepository(
       console.error(`[live-data] query failed (code: ${code})`);
       throw new DataSourceError(
         "UNAVAILABLE",
-        "The live programme database could not be reached or the query failed. No demo data has been substituted.",
+        "The live programme database could not be reached or the query failed.",
       );
     }
   }
@@ -403,6 +449,159 @@ export function createLiveRepository(
         progress: buildProgressItems(totals),
         partnerPerformance,
         recentActivity: activityRows.map(mapActivity),
+      };
+    },
+
+    async getMetricDetail(
+      metricKey: MetricKey,
+      filters,
+      requestedPage,
+    ): Promise<MetricDetail> {
+      const currentTime = now();
+      const generatedAt = currentTime.toISOString();
+      const rangeStart = getRangeStartDate(filters.range, currentTime);
+      const startIso = rangeStart
+        ? `${toIsoDate(rangeStart)}T00:00:00+05:30`
+        : null;
+      const pageSize = METRIC_DETAIL_PAGE_SIZE;
+
+      const pageMeta = (total: number) => {
+        const totalPages = Math.ceil(total / pageSize);
+        const page =
+          totalPages === 0 ? 1 : Math.min(Math.max(1, requestedPage), totalPages);
+        return { total, totalPages, page, offset: (page - 1) * pageSize };
+      };
+
+      if (OWNER_METRIC_KEYS.includes(metricKey)) {
+        let countRows: ({ total: number } & Record<string, unknown>)[];
+        let rows: (DetailOwnerRow & Record<string, unknown>)[];
+
+        if (metricKey === "consentingMsmes") {
+          const where = `($1::timestamptz IS NULL OR b.created_at >= $1::timestamptz)
+            AND ($2::text IS NULL OR b.partner_id = $2::text)`;
+          countRows = await safeQuery<{ total: number } & Record<string, unknown>>(
+            `SELECT COUNT(*)::int AS total FROM business_owners b WHERE ${where}`,
+            [startIso, filters.partnerId],
+          );
+          const { page, offset } = pageMeta(Number(countRows[0]?.total ?? 0));
+          rows = await safeQuery<DetailOwnerRow & Record<string, unknown>>(
+            `SELECT b.id, b.name, b.business_name, b.phone, b.email, b.location,
+                    b.industry, b.partner_id, b.created_at,
+                    p.name AS partner_name,
+                    'Owner onboarded'::text AS reference,
+                    b.created_at AS reference_at
+             FROM business_owners b
+             JOIN partners p ON p.id = b.partner_id
+             WHERE ${where}
+             ORDER BY b.created_at DESC, b.name ASC
+             LIMIT $3 OFFSET $4`,
+            [startIso, filters.partnerId, pageSize, offset],
+          );
+          return {
+            dataSource,
+            generatedAt,
+            filters,
+            metricKey,
+            kind: "owners",
+            items: rows.map(mapDetailOwner),
+            total: Number(countRows[0]?.total ?? 0),
+            page,
+            pageSize,
+            totalPages: Math.ceil(Number(countRows[0]?.total ?? 0) / pageSize),
+          };
+        }
+
+        const qualifier =
+          metricKey === "profilesCompleted"
+            ? `a.activity_type = 'Business profile completed'`
+            : `a.status = 'completed' AND a.activity_type <> 'Business profile completed'`;
+        const where = `${qualifier}
+          AND ($1::timestamptz IS NULL OR a.created_at >= $1::timestamptz)
+          AND ($2::text IS NULL OR b.partner_id = $2::text)`;
+        countRows = await safeQuery<{ total: number } & Record<string, unknown>>(
+          `SELECT COUNT(DISTINCT a.business_owner_id)::int AS total
+           FROM programme_activities a
+           JOIN business_owners b ON b.id = a.business_owner_id
+           WHERE ${where}`,
+          [startIso, filters.partnerId],
+        );
+        const total = Number(countRows[0]?.total ?? 0);
+        const { page, offset } = pageMeta(total);
+        rows = await safeQuery<DetailOwnerRow & Record<string, unknown>>(
+          `WITH matched AS (
+             SELECT a.business_owner_id,
+                    MAX(a.created_at) AS reference_at,
+                    (ARRAY_AGG(a.activity_type ORDER BY a.created_at DESC, a.id DESC))[1] AS reference
+             FROM programme_activities a
+             JOIN business_owners b ON b.id = a.business_owner_id
+             WHERE ${where}
+             GROUP BY a.business_owner_id
+           )
+           SELECT b.id, b.name, b.business_name, b.phone, b.email, b.location,
+                  b.industry, b.partner_id, b.created_at,
+                  p.name AS partner_name, m.reference, m.reference_at
+           FROM matched m
+           JOIN business_owners b ON b.id = m.business_owner_id
+           JOIN partners p ON p.id = b.partner_id
+           ORDER BY m.reference_at DESC NULLS LAST, b.name ASC
+           LIMIT $3 OFFSET $4`,
+          [startIso, filters.partnerId, pageSize, offset],
+        );
+        return {
+          dataSource,
+          generatedAt,
+          filters,
+          metricKey,
+          kind: "owners",
+          items: rows.map(mapDetailOwner),
+          total,
+          page,
+          pageSize,
+          totalPages: Math.ceil(total / pageSize),
+        };
+      }
+
+      const allowedTypes = METRIC_ACTIVITY_TYPES[metricKey];
+      const where = `a.activity_type = ANY($3::text[])
+        AND ($1::timestamptz IS NULL OR a.created_at >= $1::timestamptz)
+        AND ($2::text IS NULL OR b.partner_id = $2::text)`;
+      const countRows = await safeQuery<{ total: number } & Record<string, unknown>>(
+        `SELECT COUNT(*)::int AS total
+         FROM programme_activities a
+         JOIN business_owners b ON b.id = a.business_owner_id
+         WHERE ${where}`,
+        [startIso, filters.partnerId, allowedTypes],
+      );
+      const total = Number(countRows[0]?.total ?? 0);
+      const { page, offset } = pageMeta(total);
+      const rows = await safeQuery<DetailActivityRow & Record<string, unknown>>(
+        `SELECT a.id, a.business_owner_id,
+                b.name AS business_owner_name,
+                COALESCE(NULLIF(a.business_name, ''), b.business_name) AS business_name,
+                a.activity_type, a.module, a.status, a.created_at,
+                a.content_version, a.rule_version,
+                b.phone AS owner_phone, b.email AS owner_email,
+                b.location AS owner_location, b.industry AS owner_industry,
+                p.name AS partner_name
+         FROM programme_activities a
+         JOIN business_owners b ON b.id = a.business_owner_id
+         JOIN partners p ON p.id = b.partner_id
+         WHERE ${where}
+         ORDER BY a.created_at DESC, a.id DESC
+         LIMIT $4 OFFSET $5`,
+        [startIso, filters.partnerId, allowedTypes, pageSize, offset],
+      );
+      return {
+        dataSource,
+        generatedAt,
+        filters,
+        metricKey,
+        kind: "activities",
+        items: rows.map(mapDetailActivity),
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize),
       };
     },
 

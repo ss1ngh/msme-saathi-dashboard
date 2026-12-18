@@ -91,12 +91,116 @@ describe("demo repository — overview", () => {
     expect(data.progress).toHaveLength(7);
   });
 
+  it("supports six-month and one-year ranges for the card-level selectors", async () => {
+    const sixMonths = await repo.getOverview({ range: "6m", partnerId: null });
+    const oneYear = await repo.getOverview({ range: "1y", partnerId: null });
+    const allTime = await repo.getOverview({ range: "all", partnerId: null });
+    const onboarded = (data: typeof sixMonths) =>
+      data.partnerPerformance.reduce((sum, partner) => sum + partner.onboardedCount, 0);
+
+    expect(onboarded(sixMonths)).toBe(201);
+    expect(onboarded(oneYear)).toBe(214);
+    expect(onboarded(allTime)).toBe(214);
+    expect(sixMonths.progress).toHaveLength(7);
+    const metric = (data: typeof sixMonths, key: string) =>
+      data.metrics.find((entry) => entry.key === key)?.value ?? 0;
+    expect(metric(sixMonths, "timeToActionReduction")).toBeLessThan(
+      metric(oneYear, "timeToActionReduction"),
+    );
+  });
+
   it("returns zeros and an empty activity list for an unknown partner without falling back", async () => {
     const data = await repo.getOverview({ range: "all", partnerId: "does-not-exist" });
     expect(data.dataSource).toBe("demo");
     expect(data.metrics.every((metric) => metric.value === 0)).toBe(true);
     expect(data.partnerPerformance).toEqual([]);
     expect(data.recentActivity).toEqual([]);
+  });
+});
+
+describe("demo repository — metric details", () => {
+  it("lists owners for completed profiles with business, industry, location and contact details", async () => {
+    const detail = await repo.getMetricDetail(
+      "profilesCompleted",
+      { range: "all", partnerId: null },
+      1,
+    );
+    expect(detail.kind).toBe("owners");
+    if (detail.kind !== "owners") return;
+    expect(detail.total).toBe(3);
+    expect(detail.items.map((item) => item.name)).toEqual([
+      "Rajesh Kumar",
+      "Deepak Meena",
+      "Priya Sharma",
+    ]);
+    expect(detail.items[0]).toMatchObject({
+      businessName: "Kumar Textiles",
+      industry: "Textile manufacturing",
+      location: "Kanpur, Uttar Pradesh",
+      phone: "+91 98765 43210",
+      email: "rajesh.kumar@example.com",
+      partnerName: "Partner A",
+      reference: "Business profile completed",
+    });
+  });
+
+  it("lists escalations with their status and respects partner filters", async () => {
+    const all = await repo.getMetricDetail(
+      "escalationsHandled",
+      { range: "all", partnerId: null },
+      1,
+    );
+    expect(all.kind).toBe("activities");
+    if (all.kind !== "activities") return;
+    expect(all.total).toBe(2);
+    expect(all.items.map((item) => item.status).sort()).toEqual(["escalated", "resolved"]);
+    expect(all.items.map((item) => item.activityType)).toEqual([
+      "Counsellor escalation raised",
+      "Counsellor escalation resolved",
+    ]);
+
+    const partnerA = await repo.getMetricDetail(
+      "escalationsHandled",
+      { range: "all", partnerId: "partner-a" },
+      1,
+    );
+    expect(partnerA.total).toBe(0);
+    expect(partnerA.items).toEqual([]);
+  });
+
+  it("lists institutional and market referrals together", async () => {
+    const detail = await repo.getMetricDetail(
+      "referrals",
+      { range: "all", partnerId: null },
+      1,
+    );
+    expect(detail.kind).toBe("activities");
+    if (detail.kind !== "activities") return;
+    expect(detail.total).toBe(4);
+    expect(new Set(detail.items.map((item) => item.activityType))).toEqual(
+      new Set(["Institutional referral created", "Market access guidance requested"]),
+    );
+  });
+
+  it("paginates consenting owners and clamps an out-of-range page", async () => {
+    const page1 = await repo.getMetricDetail(
+      "consentingMsmes",
+      { range: "all", partnerId: null },
+      1,
+    );
+    const page2 = await repo.getMetricDetail(
+      "consentingMsmes",
+      { range: "all", partnerId: null },
+      99,
+    );
+    expect(page1.kind).toBe("owners");
+    expect(page2.kind).toBe("owners");
+    if (page1.kind !== "owners" || page2.kind !== "owners") return;
+    expect(page1.total).toBe(12);
+    expect(page1.totalPages).toBe(2);
+    expect(page1.items).toHaveLength(10);
+    expect(page2.page).toBe(2);
+    expect(page2.items).toHaveLength(2);
   });
 });
 

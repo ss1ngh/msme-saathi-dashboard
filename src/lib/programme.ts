@@ -61,7 +61,14 @@ export const DATE_RANGE_OPTIONS: { value: DateRangeKey; label: string; shortLabe
   { value: "all", label: "All time", shortLabel: "All time" },
 ];
 
-export const DATE_RANGE_VALUES = ["7d", "30d", "90d", "all"] as const;
+export const CARD_RANGE_OPTIONS: { value: DateRangeKey; label: string }[] = [
+  { value: "7d", label: "7 Days" },
+  { value: "30d", label: "30 Days" },
+  { value: "6m", label: "6 Months" },
+  { value: "1y", label: "1 Year" },
+];
+
+export const DATE_RANGE_VALUES = ["7d", "30d", "90d", "6m", "1y", "all"] as const;
 
 export function progressBarWidth(percent: number): number {
   return Math.max(0, Math.min(100, percent));
@@ -71,6 +78,8 @@ const RANGE_LOOKBACK_DAYS: Record<DateRangeKey, number | null> = {
   "7d": 7,
   "30d": 30,
   "90d": 90,
+  "6m": 180,
+  "1y": 365,
   all: null,
 };
 

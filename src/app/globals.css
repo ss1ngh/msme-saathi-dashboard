@@ -12,12 +12,12 @@
   --font-heading: var(--font-body);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-navy: #0b1f46;
-  --color-navy-700: #173a70;
+  --color-navy: #020817;
+  --color-navy-700: #1d4ed8;
   --color-brand-blue: #2563eb;
-  --color-canvas: #f3f6fa;
-  --color-ink: #172b4d;
-  --color-subtle: #5f6f86;
+  --color-canvas: #ffffff;
+  --color-ink: #020817;
+  --color-subtle: #64748b;
   --color-line: #e2e8f0;
   --color-success: #16a36a;
   --color-warning: #e6a23c;
@@ -62,38 +62,39 @@
 }
 
 :root {
-  --background: #f3f6fa;
-  --foreground: #172b4d;
+  /* Azure Pro (21st.dev) light tokens */
+  --background: #ffffff;
+  --foreground: #020817;
   --card: #ffffff;
-  --card-foreground: #172b4d;
+  --card-foreground: #020817;
   --popover: #ffffff;
-  --popover-foreground: #172b4d;
-  --primary: #0b1f46;
-  --primary-foreground: #ffffff;
-  --secondary: #eef2f8;
-  --secondary-foreground: #173a70;
-  --muted: #f1f5fa;
-  --muted-foreground: #5f6f86;
-  --accent: #eaf1ff;
-  --accent-foreground: #173a70;
-  --destructive: #dc5252;
+  --popover-foreground: #020817;
+  --primary: #2563eb;
+  --primary-foreground: #f8fafc;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+  --destructive: #ef4444;
   --border: #e2e8f0;
-  --input: #d5deea;
+  --input: #e2e8f0;
   --ring: #2563eb;
-  --chart-1: #173a70;
-  --chart-2: #2563eb;
-  --chart-3: #5b8def;
-  --chart-4: #a9c4f5;
-  --chart-5: #dbe7fb;
-  --radius: 0.625rem;
-  --sidebar: #0b1f46;
-  --sidebar-foreground: #f3f6fc;
+  --chart-1: #2563eb;
+  --chart-2: #60a8fb;
+  --chart-3: #3b86f7;
+  --chart-4: #90c7fe;
+  --chart-5: #bedcfe;
+  --radius: 0.375rem;
+  --sidebar: #f8fafc;
+  --sidebar-foreground: #0f172a;
   --sidebar-primary: #2563eb;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(255, 255, 255, 0.08);
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #7aa7ff;
+  --sidebar-accent: #e2e8f0;
+  --sidebar-accent-foreground: #2563eb;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #2563eb;
 }
 
 @layer base {
@@ -136,7 +137,12 @@
   .card-surface {
     background: var(--card);
     border: 1px solid var(--border);
-    box-shadow: 0 1px 2px rgba(11, 31, 70, 0.04);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  }
+
+  .sidebar-azure {
+    background: var(--sidebar);
+    box-shadow: inset -1px 0 0 var(--sidebar-border);
   }
 
   .scrollbar-slim {

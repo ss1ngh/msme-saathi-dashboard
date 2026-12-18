@@ -120,7 +120,7 @@ export function HistoryExplorer({
     <div className="space-y-5">
       <section
         aria-label="Search and filter business owners"
-        className="card-surface rounded-xl p-4"
+        className="card-surface rounded-2xl p-4"
       >
         <BusinessSearch
           value={state.q}
@@ -141,7 +141,7 @@ export function HistoryExplorer({
       {query.isError && data ? (
         <ErrorState
           title="Could not refresh this view — showing the last loaded results"
-          description={`${errorMessage(query.error)} No demo data has been substituted.`}
+          description={errorMessage(query.error)}
           action={
             <button
               type="button"
@@ -156,7 +156,7 @@ export function HistoryExplorer({
 
       <section
         aria-labelledby="business-owners-heading"
-        className="card-surface overflow-hidden rounded-xl"
+        className="card-surface overflow-hidden rounded-2xl"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <h2
@@ -166,17 +166,12 @@ export function HistoryExplorer({
             Business owners
           </h2>
           <div className="flex items-center gap-2">
-            {dataSource === "demo" ? (
-              <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-[#EAD7B4] bg-[#FFFBF4] px-2.5 text-[11px] font-medium text-[#7A5516]">
-                <span aria-hidden className="size-1.5 rounded-full bg-[#D99A2B]" />
-                Demo sample
-              </span>
-            ) : (
+            {dataSource === "live" ? (
               <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-[#C5E5D4] bg-[#F4FBF7] px-2.5 text-[11px] font-medium text-[#0F7A50]">
                 <span aria-hidden className="size-1.5 rounded-full bg-success" />
                 Live data
               </span>
-            )}
+            ) : null}
             <p
               role="status"
               aria-live="polite"
@@ -199,12 +194,12 @@ export function HistoryExplorer({
           <div className="border-t border-line p-4 sm:p-6">
             <ErrorState
               title="Business owners could not be loaded"
-              description={`${errorMessage(query.error)} No demo data has been substituted.`}
+              description={errorMessage(query.error)}
               action={
                 <button
                   type="button"
                   onClick={() => void query.refetch()}
-                  className="inline-flex h-9 items-center rounded-lg bg-navy px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
+                  className="inline-flex h-9 items-center rounded-lg bg-brand-blue px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
                 >
                   Retry
                 </button>
@@ -222,7 +217,7 @@ export function HistoryExplorer({
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex h-9 items-center rounded-lg bg-navy px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
+                    className="inline-flex h-9 items-center rounded-lg bg-brand-blue px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
                   >
                     Clear search and filters
                   </button>

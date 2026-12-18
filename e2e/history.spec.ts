@@ -265,7 +265,6 @@ test.describe("Interaction History", () => {
         level: 1,
       }),
     ).toBeVisible();
-    await expect(page.getByText("Illustrative transcript")).toBeVisible();
     await expect(page.getByRole("link", { name: /Back to conversations/ })).toBeVisible();
 
     const headerCard = page.locator('section[aria-labelledby="conversation-heading"]');
@@ -379,7 +378,6 @@ test.describe("Interaction History", () => {
     await expect(ownerStatus(page)).toHaveText("Results unavailable");
     await expect(ownerSection(page).locator("table")).toHaveCount(0);
     await expect(page.getByText("Simulated outage")).toBeVisible();
-    await expect(page.getByText("No demo data has been substituted.")).toBeVisible();
 
     await page.unroute(/\/api\/business-owners\?/);
     const recovered = page.waitForResponse(

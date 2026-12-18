@@ -30,7 +30,7 @@ export type ActivityStatus = (typeof ACTIVITY_STATUSES)[number];
 export type DataSourceKind = "demo" | "live";
 export type DataConnectionState = "demo" | "live" | "unavailable";
 
-export type DateRangeKey = "7d" | "30d" | "90d" | "all";
+export type DateRangeKey = "7d" | "30d" | "90d" | "6m" | "1y" | "all";
 
 export type SourceCitation = {
   title: string;

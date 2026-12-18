@@ -33,10 +33,14 @@ export function DashboardShell({
       />
       <div
         className={cn(
-          "flex min-h-screen flex-col transition-[padding] duration-200 ease-out",
+          "relative flex min-h-screen flex-col transition-[padding] duration-200 ease-out",
           collapsed ? "lg:pl-[84px]" : "lg:pl-[264px]",
         )}
       >
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-[76px] z-20 hidden h-px bg-line lg:block"
+        />
         <AppHeader
           onOpenMobile={() => setMobileOpen(true)}
           connectionState={connectionState}
@@ -44,7 +48,7 @@ export function DashboardShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 sm:px-6 lg:px-8 lg:py-8"
+          className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-4 pb-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 sm:px-6 sm:pt-5 lg:px-8 lg:pt-0 lg:pb-8"
         >
           {children}
         </main>

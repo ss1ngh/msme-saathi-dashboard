@@ -46,11 +46,11 @@ export default async function ConversationPage({
         </Link>
         <ErrorState
           title="Conversation unavailable"
-          description={`${loadError} No demo data has been substituted.`}
+          description={loadError}
           action={
             <Link
               href={`/history/${encodeURIComponent(parsedId.data)}`}
-              className="inline-flex h-9 items-center rounded-lg bg-navy px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
+              className="inline-flex h-9 items-center rounded-lg bg-brand-blue px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
             >
               Reload page
             </Link>
@@ -62,7 +62,7 @@ export default async function ConversationPage({
 
   if (!detail) notFound();
 
-  const { conversation, owner, messages, dataSource } = detail;
+  const { conversation, owner, messages } = detail;
   const backHref = `/history?owner=${encodeURIComponent(owner.id)}`;
 
   return (
@@ -79,18 +79,13 @@ export default async function ConversationPage({
 
       <section
         aria-labelledby="conversation-heading"
-        className="card-surface rounded-xl p-5 sm:p-6"
+        className="card-surface rounded-2xl p-5 sm:p-6"
       >
         <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between xl:gap-8">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <AgentTag agent={conversation.agent} />
               <StatusBadge status={conversation.status} />
-              {dataSource === "demo" ? (
-                <span className="inline-flex h-6 items-center rounded-full border border-[#EAD7B4] bg-[#FFFBF4] px-2.5 text-[11px] font-medium text-[#7A5516]">
-                  Illustrative transcript
-                </span>
-              ) : null}
             </div>
 
             <h1

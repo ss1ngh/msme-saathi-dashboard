@@ -37,6 +37,10 @@ export const overviewQuerySchema = z.object({
   ),
 });
 
+export const metricDetailQuerySchema = overviewQuerySchema.extend({
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+});
+
 export const businessOwnerQuerySchema = z
   .object({
     q: optionalText(120),
@@ -87,6 +91,29 @@ export function parseOverviewParams(params: URLSearchParams):
     data: {
       range: parsed.data.range as DateRangeKey,
       partnerId: parsed.data.partner ?? null,
+    },
+  };
+}
+
+export function parseMetricDetailParams(params: URLSearchParams):
+  | { success: true; data: { filters: OverviewFilters; page: number } }
+  | { success: false; errors: Record<string, string[]> } {
+  const parsed = metricDetailQuerySchema.safeParse({
+    range: params.get("range") ?? undefined,
+    partner: params.get("partner") ?? undefined,
+    page: params.get("page") ?? undefined,
+  });
+  if (!parsed.success) {
+    return { success: false, errors: parsed.error.flatten().fieldErrors };
+  }
+  return {
+    success: true,
+    data: {
+      filters: {
+        range: parsed.data.range as DateRangeKey,
+        partnerId: parsed.data.partner ?? null,
+      },
+      page: parsed.data.page,
     },
   };
 }

@@ -116,7 +116,8 @@ To finish the live connection you need:
 
 - **Date range:** Last 7 / 30 / 90 days or all time. Windows are inclusive and anchored to the current IST calendar date for live `programme_metric_daily.metric_date`.
 - **Partner / channel:** filters KPIs, progress, partner chart and activity to one partner. The chart shows only that partner's bar.
-- **Refresh:** triggers an immediate refetch. Overview also polls every 30 seconds (or `NEXT_PUBLIC_REFRESH_INTERVAL_MS`) while the tab is visible. Initial render is server-side with `no-store`; filters/reloads are reflected in the URL.
+- **Refresh:** triggers an immediate refetch. Overview also polls every 30 seconds (or `NEXT_PUBLIC_REFRESH_INTERVAL_MS`) while the tab is visible; the cadence is not shown in the UI. Initial render is server-side with `no-store`; filters/reloads are reflected in the URL.
+- **Card ranges:** Programme progress and Partner performance each have independent **7 Days / 30 Days / 6 Months / 1 Year** controls (default 1 Year). They keep the active partner filter but do not change KPIs, recent activity or the other card.
 - **Progress:** `percent = (current / target) * 100`. Bars cap at 100%; displayed percentages keep the uncapped value (e.g. sampled satisfaction at 81.9% vs 80% shows 102%). Advised-step rate = advised-step users ÷ consenting MSMEs. Time-to-action reduction uses weighted totals: `(1 − current days / baseline days) × 100`, where a larger reduction is positive. Escalations have no pilot target; their bar shows handled ÷ raised.
 - **Tooltips:** every KPI card has a keyboard-focusable info control with its definition.
 - **Recent activity:** latest eight events, sortable client-side, with status badges and "View all history".

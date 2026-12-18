@@ -26,14 +26,9 @@ const NAV_ITEMS = [
 ];
 
 const DATA_STATE_COPY: Record<
-  DataConnectionState,
+  Exclude<DataConnectionState, "demo">,
   { label: string; helper: string; dot: string }
 > = {
-  demo: {
-    label: "Demo data",
-    helper: "Illustrative figures",
-    dot: "bg-[#F3C36B]",
-  },
   live: {
     label: "Live database",
     helper: "Connected source",
@@ -73,7 +68,7 @@ function SidebarToggle({
       aria-expanded={expanded}
       title={label}
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-lg text-white/55 transition-colors duration-150 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-[#9DBBFF]/70",
+        "flex size-8 shrink-0 items-center justify-center rounded-lg text-subtle transition-colors duration-150 outline-none hover:bg-secondary hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/40",
         className,
       )}
     >
@@ -90,13 +85,13 @@ function SidebarInner({
   onCloseMobile,
 }: SidebarInnerProps) {
   const pathname = usePathname();
-  const state = DATA_STATE_COPY[connectionState];
+  const state = connectionState === "demo" ? null : DATA_STATE_COPY[connectionState];
 
   return (
     <div className="flex h-full flex-col">
       <div
         className={cn(
-          "flex h-16 shrink-0 items-center border-b border-white/[0.08]",
+          "flex h-[76px] shrink-0 items-center border-b border-line",
           collapsed ? "justify-center px-0" : "justify-between gap-2 pr-3 pl-5",
         )}
       >
@@ -105,20 +100,17 @@ function SidebarInner({
           onClick={onNavigate}
           aria-label="MSME Saathi programme dashboard"
           className={cn(
-            "flex min-w-0 items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#9DBBFF]/70",
+            "flex min-w-0 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
             collapsed && "justify-center",
           )}
         >
           <BrandMark className="size-9" />
           {!collapsed && (
             <span className="flex min-w-0 flex-col">
-              <span className="text-[10px] leading-none font-semibold tracking-[0.16em] text-white/55">
-                AIONOS
-              </span>
-              <span className="mt-1 truncate text-[17px] leading-tight font-semibold tracking-[-0.015em] text-white">
+              <span className="truncate text-[18px] leading-tight font-bold tracking-[-0.025em] text-ink">
                 MSME Saathi
               </span>
-              <span className="mt-0.5 truncate text-[11px] leading-tight text-[#9DBBFF]">
+              <span className="mt-0.5 truncate text-[11px] leading-tight font-medium text-subtle">
                 Programme Dashboard
               </span>
             </span>
@@ -134,7 +126,7 @@ function SidebarInner({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation"
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg text-white/60 transition-colors duration-150 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-[#9DBBFF]/70"
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg text-subtle transition-colors duration-150 outline-none hover:bg-secondary hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             <X aria-hidden className="size-[18px]" />
           </button>
@@ -143,16 +135,16 @@ function SidebarInner({
 
       {/* Collapsed rail: the toggle gets its own row so it never overlaps the brand or nav. */}
       {collapsed && onToggleCollapsed && (
-        <div className="flex justify-center px-3 pt-3">
+        <div className="flex justify-center px-3 pt-4">
           <SidebarToggle expanded={false} onClick={onToggleCollapsed} />
         </div>
       )}
 
       <nav
         aria-label="Primary"
-        className={cn("flex-1 px-3", collapsed ? "pt-2" : "pt-5")}
+        className={cn("flex-1 px-4", collapsed ? "pt-3" : "pt-6")}
       >
-        <ul className="space-y-1">
+        <ul className="space-y-1.5">
           {NAV_ITEMS.map((item) => {
             const active = item.exact
               ? pathname === item.href
@@ -166,18 +158,18 @@ function SidebarInner({
                   aria-current={active ? "page" : undefined}
                   title={collapsed ? item.label : undefined}
                   className={cn(
-                    "flex h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[#9DBBFF]/70",
+                    "flex h-11 items-center gap-3 rounded-lg px-3.5 text-[13.5px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                     collapsed && "justify-center px-0",
                     active
-                      ? "bg-white/[0.09] text-white"
-                      : "text-white/65 hover:bg-white/[0.05] hover:text-white",
+                      ? "bg-[#e2e8f0] font-semibold text-[#2563eb]"
+                      : "text-subtle hover:bg-secondary hover:text-ink",
                   )}
                 >
                   <Icon
                     aria-hidden
                     className={cn(
-                      "size-[17px] shrink-0",
-                      active ? "text-[#9DBBFF]" : "text-white/55",
+                      "size-[18px] shrink-0",
+                      active ? "text-[#2563eb]" : "text-subtle",
                     )}
                     strokeWidth={1.9}
                   />
@@ -193,35 +185,58 @@ function SidebarInner({
         </ul>
       </nav>
 
-      <div className="px-3 pb-4">
-        <div
-          className={cn(
-            "border-t border-white/[0.08] px-2 pt-4",
-            collapsed && "flex justify-center px-0",
-          )}
-          title={collapsed ? `${state.label} — ${state.helper}` : undefined}
-        >
-          {collapsed ? (
-            <span className="relative inline-flex size-8 items-center justify-center">
-              <Database aria-hidden className="size-[18px] text-white/65" />
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute top-1 right-0.5 size-1.5 rounded-full",
-                  state.dot,
-                )}
-              />
-              <span className="sr-only">{state.label}</span>
+      <div className="px-4 pb-5">
+        <div className="border-t border-line pt-4">
+          <div
+            className={cn(
+              "flex items-center gap-3",
+              collapsed ? "justify-center" : "rounded-xl border border-line bg-white p-3",
+            )}
+            title={collapsed ? "Programme Administrator — SIDBI review" : undefined}
+          >
+            <span
+              aria-hidden
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-[#2563eb] text-[11px] font-bold text-white"
+            >
+              PA
             </span>
-          ) : (
-            <>
-              <p className="flex items-center gap-2 text-[12.5px] font-medium text-white/90">
-                <span aria-hidden className={cn("size-1.5 rounded-full", state.dot)} />
-                {state.label}
-              </p>
-              <p className="mt-1 text-[11px] leading-snug text-white/55">{state.helper}</p>
-            </>
-          )}
+            {!collapsed && (
+              <div className="min-w-0 leading-tight">
+                <p className="truncate text-[12.5px] font-semibold text-ink">
+                  Programme Administrator
+                </p>
+                <p className="mt-1 truncate text-[11px] text-subtle">SIDBI review</p>
+              </div>
+            )}
+          </div>
+
+          {state ? (
+            <div
+              className={cn(
+                "mt-3 flex items-center gap-2 px-1",
+                collapsed && "justify-center px-0",
+              )}
+              title={collapsed ? `${state.label} — ${state.helper}` : undefined}
+            >
+              <span className="relative inline-flex size-5 shrink-0 items-center justify-center">
+                <Database aria-hidden className="size-[15px] text-subtle" />
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute -top-0.5 -right-0.5 size-1.5 rounded-full",
+                    state.dot,
+                  )}
+                />
+              </span>
+              {collapsed ? (
+                <span className="sr-only">{state.label}</span>
+              ) : (
+                <p className="min-w-0 truncate text-[11px] text-subtle">
+                  <span className="font-medium text-ink">{state.label}</span> · {state.helper}
+                </p>
+              )}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>
@@ -247,7 +262,7 @@ export function AppSidebar({
     <>
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-white/[0.07] bg-navy transition-[width] duration-200 ease-out lg:flex",
+          "sidebar-azure fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-line transition-[width] duration-200 ease-out lg:flex",
           collapsed ? "w-[84px]" : "w-[264px]",
         )}
       >
@@ -262,7 +277,7 @@ export function AppSidebar({
         <SheetContent
           side="left"
           showCloseButton={false}
-          className="w-[288px] max-w-[86vw] gap-0 border-r-0 bg-navy p-0 text-white sm:max-w-[288px]"
+          className="sidebar-azure w-[288px] max-w-[86vw] gap-0 border-r border-line p-0 text-ink sm:max-w-[288px]"
         >
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SheetDescription className="sr-only">

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   businessOwnerQuerySchema,
   parseBusinessOwnerParams,
+  parseMetricDetailParams,
   parseOverviewParams,
 } from "@/lib/api/schemas";
 import { formatNumber, formatPercent, initials, toIsoDate } from "@/lib/format";
@@ -33,6 +34,25 @@ describe("query validation", () => {
       data: { range: "all", partnerId: null },
     });
     expect(parseOverviewParams(new URLSearchParams("range=365d")).success).toBe(false);
+  });
+
+  it("parses metric detail filters and pagination, defaulting page to 1", () => {
+    expect(parseMetricDetailParams(new URLSearchParams("range=7d&page=3"))).toEqual({
+      success: true,
+      data: { filters: { range: "7d", partnerId: null }, page: 3 },
+    });
+    expect(parseMetricDetailParams(new URLSearchParams(""))).toEqual({
+      success: true,
+      data: { filters: { range: "all", partnerId: null }, page: 1 },
+    });
+    expect(
+      parseMetricDetailParams(new URLSearchParams("range=6m&partner=partner-a")).success,
+    ).toBe(true);
+    expect(
+      parseMetricDetailParams(new URLSearchParams("range=1y")).success,
+    ).toBe(true);
+    expect(parseMetricDetailParams(new URLSearchParams("page=0")).success).toBe(false);
+    expect(parseMetricDetailParams(new URLSearchParams("range=365d")).success).toBe(false);
   });
 
   it("rejects invalid page sizes, dates, agents and reversed date ranges", () => {

@@ -41,7 +41,7 @@ export function SourceCitation({ source }: { source: SourceCitationType }) {
       {href ? (
         <ExternalLink
           aria-hidden
-          className="mt-0.5 size-3.5 shrink-0 text-[#8795A8] transition-colors group-hover:text-[#1D4ED8]"
+          className="mt-0.5 size-3.5 shrink-0 text-[#8795A8] transition-colors group-hover:text-[#2563EB]"
         />
       ) : null}
     </>

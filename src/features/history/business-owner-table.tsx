@@ -55,7 +55,7 @@ function OwnerIdentity({
       <button
         type="button"
         onClick={() => onOpen(owner.id)}
-        className="truncate rounded-sm text-left text-[12.5px] font-medium text-ink transition-colors outline-none hover:text-[#1D4ED8] hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="truncate rounded-sm text-left text-[12.5px] font-medium text-ink transition-colors outline-none hover:text-[#2563EB] hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         {owner.name}
       </button>
@@ -162,7 +162,7 @@ function buildColumns(
           size="sm"
           onClick={() => onOpenOwner(row.original.id)}
           aria-label={`View conversations for ${row.original.name}`}
-          className="h-8 gap-1.5 border-line bg-white px-2.5 text-[11.5px] font-medium text-ink hover:bg-accent hover:text-[#1D4ED8]"
+          className="h-8 gap-1.5 border-line bg-white px-2.5 text-[11.5px] font-medium text-ink hover:bg-accent hover:text-[#2563EB]"
         >
           <MessageSquare aria-hidden className="size-3.5" />
           View
@@ -424,7 +424,7 @@ export function BusinessOwnerTable({
                   size="sm"
                   onClick={() => onOpenOwner(owner.id)}
                   aria-label={`View conversations for ${owner.name}`}
-                  className="h-8 gap-1.5 border-line bg-white px-2.5 text-[11.5px] font-medium text-ink hover:bg-accent hover:text-[#1D4ED8]"
+                  className="h-8 gap-1.5 border-line bg-white px-2.5 text-[11.5px] font-medium text-ink hover:bg-accent hover:text-[#2563EB]"
                 >
                   <MessageSquare aria-hidden className="size-3.5" />
                   View conversations

@@ -50,7 +50,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
     : requestedQuery;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         title="Interaction History"
         description="Search and review historical conversations between MSME owners and MSME Saathi."
@@ -58,11 +58,11 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
       {loadError || !data ? (
         <ErrorState
           title="Interaction history unavailable"
-          description={`${loadError ?? "The data source did not return a response."} No demo data has been substituted.`}
+          description={loadError ?? "The data source did not return a response."}
           action={
             <Link
               href="/history"
-              className="inline-flex h-9 items-center rounded-lg bg-navy px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
+              className="inline-flex h-9 items-center rounded-lg bg-brand-blue px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
             >
               Reload page
             </Link>
