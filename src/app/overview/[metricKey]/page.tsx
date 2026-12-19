@@ -3,29 +3,32 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { ErrorState } from "@/components/ui/error-state";
+import { LinkButton } from "@/components/ui/action";
 import { PageHeader } from "@/components/ui/page-header";
 import { MetricDetailTable } from "@/features/dashboard/metric-detail-table";
-import { parseMetricDetailParams } from "@/lib/api/schemas";
+import {
+  overviewQueryString,
+  parseMetricDetailParams,
+  toSearchParams,
+} from "@/lib/api/schemas";
 import { getRepository } from "@/lib/db/config";
 import { publicDataErrorMessage } from "@/lib/db/errors";
-import { formatNumber, formatPercent } from "@/lib/format";
-import { DATE_RANGE_OPTIONS } from "@/lib/programme";
-import { METRIC_KEYS, type MetricKey, type OverviewFilters } from "@/types/dashboard";
+import { formatMetricValue } from "@/lib/format";
+import {
+  DATE_RANGE_OPTIONS,
+  METRIC_LABELS,
+} from "@/lib/programme";
+import {
+  METRIC_KEYS,
+  type MetricKey,
+  type OverviewData,
+  type OverviewFilters,
+} from "@/types/dashboard";
 import type { MetricDetail } from "@/types/metric-detail";
-import type { OverviewData } from "@/types/dashboard";
 
 export const dynamic = "force-dynamic";
 
-const METRIC_TITLES: Record<MetricKey, string> = {
-  consentingMsmes: "Consenting MSMEs",
-  profilesCompleted: "Profiles Completed",
-  creditReadinessPacks: "Credit-Readiness Packs",
-  complianceChecklists: "Compliance Checklists",
-  referrals: "Institutional / Market Referrals",
-  escalationsHandled: "Escalations Handled",
-  timeToActionReduction: "Time to Next Relevant Action",
-  advisedStepRate: "Users Taking an Advised Step",
-};
+const DEFAULT_FILTERS: OverviewFilters = { range: "all", partnerId: null };
 
 const METRIC_DETAIL_DESCRIPTIONS: Record<MetricKey, string> = {
   consentingMsmes:
@@ -46,17 +49,8 @@ const METRIC_DETAIL_DESCRIPTIONS: Record<MetricKey, string> = {
     "Owners who have completed at least one step recommended by MSME Saathi, with their latest completed step.",
 };
 
-const DEFAULT_FILTERS: OverviewFilters = { range: "all", partnerId: null };
-
 function isMetricKey(value: string): value is MetricKey {
   return (METRIC_KEYS as readonly string[]).includes(value);
-}
-
-function filterQuery(filters: OverviewFilters): string {
-  const params = new URLSearchParams();
-  if (filters.range !== "all") params.set("range", filters.range);
-  if (filters.partnerId) params.set("partner", filters.partnerId);
-  return params.toString();
 }
 
 export async function generateMetadata({
@@ -64,7 +58,7 @@ export async function generateMetadata({
 }: PageProps<"/overview/[metricKey]">): Promise<Metadata> {
   const { metricKey } = await params;
   return {
-    title: isMetricKey(metricKey) ? METRIC_TITLES[metricKey] : "Metric details",
+    title: isMetricKey(metricKey) ? METRIC_LABELS[metricKey] : "Metric details",
   };
 }
 
@@ -75,13 +69,7 @@ export default async function MetricDetailPage({
   const { metricKey } = await params;
   if (!isMetricKey(metricKey)) notFound();
 
-  const resolved = await searchParams;
-  const queryParams = new URLSearchParams();
-  Object.entries(resolved).forEach(([key, value]) => {
-    const first = Array.isArray(value) ? value[0] : value;
-    if (typeof first === "string") queryParams.set(key, first);
-  });
-  const parsed = parseMetricDetailParams(queryParams);
+  const parsed = parseMetricDetailParams(toSearchParams(await searchParams));
   const filters = parsed.success ? parsed.data.filters : DEFAULT_FILTERS;
   const requestedPage = parsed.success ? parsed.data.page : 1;
 
@@ -98,14 +86,14 @@ export default async function MetricDetailPage({
     loadError = publicDataErrorMessage(error);
   }
 
-  const backQuery = filterQuery(filters);
+  const backQuery = overviewQueryString(filters);
   const backHref = backQuery ? `/?${backQuery}` : "/";
 
   if (loadError || !overview || !detail) {
     return (
       <div className="space-y-5">
         <PageHeader
-          title={METRIC_TITLES[metricKey]}
+          title={METRIC_LABELS[metricKey]}
           description="Related programme records for this metric."
           actions={
             <Link
@@ -120,14 +108,7 @@ export default async function MetricDetailPage({
         <ErrorState
           title="Metric details unavailable"
           description={loadError ?? "The data source did not return a response."}
-          action={
-            <Link
-              href={backHref}
-              className="inline-flex h-9 items-center rounded-lg bg-brand-blue px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
-            >
-              Back to overview
-            </Link>
-          }
+          action={<LinkButton href={backHref}>Back to overview</LinkButton>}
         />
       </div>
     );
@@ -143,7 +124,7 @@ export default async function MetricDetailPage({
     : "All partners";
 
   const buildPageHref = (page: number) => {
-    const next = new URLSearchParams(filterQuery(filters));
+    const next = new URLSearchParams(backQuery);
     if (page > 1) next.set("page", String(page));
     const queryString = next.toString();
     return `/overview/${metricKey}${queryString ? `?${queryString}` : ""}`;
@@ -152,7 +133,7 @@ export default async function MetricDetailPage({
   return (
     <div className="space-y-5">
       <PageHeader
-        title={METRIC_TITLES[metricKey]}
+        title={METRIC_LABELS[metricKey]}
         description={METRIC_DETAIL_DESCRIPTIONS[metricKey]}
         actions={
           <Link
@@ -169,9 +150,7 @@ export default async function MetricDetailPage({
         {metric ? (
           <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f1f5f9] px-3 font-semibold text-[#2563eb]">
             <span className="tabular">
-              {metric.unit === "percent"
-                ? formatPercent(metric.value)
-                : formatNumber(metric.value)}
+              {formatMetricValue(metric.value, metric.unit)}
             </span>
             <span className="font-medium text-ink">{metric.label}</span>
           </span>
@@ -187,12 +166,9 @@ export default async function MetricDetailPage({
         detail={detail}
         buildPageHref={buildPageHref}
         onEmptyAction={
-          <Link
-            href={backHref}
-            className="inline-flex h-9 items-center rounded-lg border border-line bg-white px-3.5 text-[12.5px] font-medium text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
-          >
+          <LinkButton href={backHref} variant="outline">
             Change filters on overview
-          </Link>
+          </LinkButton>
         }
       />
     </div>

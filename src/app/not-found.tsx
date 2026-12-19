@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { FileQuestion } from "lucide-react";
+import { LinkButton } from "@/components/ui/action";
 
 export default function NotFound() {
   return (
@@ -18,18 +18,12 @@ export default function NotFound() {
         The business owner or conversation may not exist, or the link may be out of date.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-        <Link
-          href="/history"
-          className="inline-flex h-9 items-center rounded-lg bg-brand-blue px-4 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
-        >
+        <LinkButton href="/history" className="px-4">
           Go to Interaction History
-        </Link>
-        <Link
-          href="/"
-          className="inline-flex h-9 items-center rounded-lg border border-line bg-white px-4 text-[12.5px] font-medium text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
-        >
+        </LinkButton>
+        <LinkButton href="/" variant="outline" className="px-4">
           Open Programme Overview
-        </Link>
+        </LinkButton>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import type {
   AgentModule,
+  ConversationStatus,
   DataSourceKind,
   DateRangeKey,
 } from "@/types/common";
@@ -94,7 +95,7 @@ export type BusinessOwnerSortField =
 export type BusinessOwnerQuery = {
   q?: string;
   agent?: AgentModule;
-  status?: import("@/types/common").ConversationStatus;
+  status?: ConversationStatus;
   from?: string;
   to?: string;
   page: number;

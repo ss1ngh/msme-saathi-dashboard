@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Inbox,
-} from "lucide-react";
+import { Inbox } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PageNav } from "@/components/ui/pagination";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { VersionCell } from "@/components/ui/version-cell";
 import {
   Table,
   TableBody,
@@ -57,18 +55,6 @@ function OwnerName({ id, name }: { id: string; name: string }) {
       </span>
       {name}
     </Link>
-  );
-}
-
-function VersionCell({ item }: { item: MetricDetailActivity }) {
-  if (!item.contentVersion && !item.ruleVersion) {
-    return <span className="text-subtle">—</span>;
-  }
-  return (
-    <span className="tabular flex flex-col gap-0.5 text-[11px] leading-snug text-subtle">
-      {item.contentVersion ? <span>Content {item.contentVersion}</span> : null}
-      {item.ruleVersion ? <span>Rule {item.ruleVersion}</span> : null}
-    </span>
   );
 }
 
@@ -195,40 +181,15 @@ function ActivitiesTable({ items }: { items: MetricDetailActivity[] }) {
               <span className="mt-0.5 block text-[11px]">{formatTime(item.createdAt)}</span>
             </TableCell>
             <TableCell className="px-3 py-3.5 pr-5 align-top whitespace-nowrap sm:pr-6">
-              <VersionCell item={item} />
+              <VersionCell
+                contentVersion={item.contentVersion}
+                ruleVersion={item.ruleVersion}
+              />
             </TableCell>
           </TableRow>
         ))}
       </TableBody>
     </Table>
-  );
-}
-
-function PaginationLink({
-  href,
-  disabled,
-  children,
-}: {
-  href: string;
-  disabled: boolean;
-  children: ReactNode;
-}) {
-  const className =
-    "inline-flex h-8 items-center gap-1 rounded-lg border border-line px-2.5 text-[11.5px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
-  if (disabled) {
-    return (
-      <span
-        aria-disabled="true"
-        className={`${className} pointer-events-none bg-white text-subtle opacity-50`}
-      >
-        {children}
-      </span>
-    );
-  }
-  return (
-    <Link href={href} className={`${className} bg-white text-ink hover:bg-muted`}>
-      {children}
-    </Link>
   );
 }
 
@@ -243,14 +204,8 @@ export function MetricDetailTable({
 }) {
   const from = detail.total === 0 ? 0 : (detail.page - 1) * detail.pageSize + 1;
   const to = Math.min(detail.total, detail.page * detail.pageSize);
-  const noun =
-    detail.kind === "owners"
-      ? detail.total === 1
-        ? "owner"
-        : "owners"
-      : detail.total === 1
-        ? "record"
-        : "records";
+  const nounBase = detail.kind === "owners" ? "owner" : "record";
+  const noun = detail.total === 1 ? nounBase : `${nounBase}s`;
 
   return (
     <section
@@ -312,25 +267,11 @@ export function MetricDetailTable({
                 </>
               ) : null}
             </p>
-            <nav aria-label="Pagination" className="flex items-center gap-2">
-              <PaginationLink
-                href={buildPageHref(detail.page - 1)}
-                disabled={detail.page <= 1}
-              >
-                <ChevronLeft aria-hidden className="size-3.5" />
-                Previous
-              </PaginationLink>
-              <span className="tabular px-1 text-[12px] whitespace-nowrap text-subtle">
-                Page {detail.page} of {detail.totalPages}
-              </span>
-              <PaginationLink
-                href={buildPageHref(detail.page + 1)}
-                disabled={detail.page >= detail.totalPages}
-              >
-                Next
-                <ChevronRight aria-hidden className="size-3.5" />
-              </PaginationLink>
-            </nav>
+            <PageNav
+              page={detail.page}
+              totalPages={detail.totalPages}
+              buildPageHref={buildPageHref}
+            />
           </div>
         </>
       )}

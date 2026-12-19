@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, MapPin, Phone } from "lucide-react";
 import { AgentTag } from "@/components/ui/agent-tag";
 import { ErrorState } from "@/components/ui/error-state";
+import { LinkButton } from "@/components/ui/action";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ChatTranscript } from "@/features/history/chat-transcript";
 import { idParamSchema } from "@/lib/api/schemas";
@@ -48,12 +49,9 @@ export default async function ConversationPage({
           title="Conversation unavailable"
           description={loadError}
           action={
-            <Link
-              href={`/history/${encodeURIComponent(parsedId.data)}`}
-              className="inline-flex h-9 items-center rounded-lg bg-brand-blue px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
-            >
+            <LinkButton href={`/history/${encodeURIComponent(parsedId.data)}`}>
               Reload page
-            </Link>
+            </LinkButton>
           }
         />
       </div>

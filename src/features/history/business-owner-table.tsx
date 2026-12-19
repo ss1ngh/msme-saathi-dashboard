@@ -9,15 +9,10 @@ import {
   type SortingState,
   type Updater,
 } from "@tanstack/react-table";
-import {
-  ArrowDown,
-  ArrowUp,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsUpDown,
-  MessageSquare,
-} from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageNav } from "@/components/ui/pagination";
+import { SortButton } from "@/components/ui/sort-button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Table,
@@ -198,36 +193,7 @@ function Pagination({
         of <span className="tabular font-medium text-ink">{total}</span> business{" "}
         {total === 1 ? "owner" : "owners"}
       </p>
-      <nav aria-label="Pagination" className="flex items-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => onPageChange(page - 1)}
-          disabled={page <= 1}
-          className="h-8 border-line bg-white px-2.5 text-[11.5px] font-medium text-ink hover:bg-muted"
-        >
-          <ChevronLeft aria-hidden className="size-3.5" />
-          Previous
-        </Button>
-        <span
-          className="tabular px-1 text-[12px] whitespace-nowrap text-subtle"
-          aria-live="polite"
-        >
-          Page {page} of {totalPages}
-        </span>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => onPageChange(page + 1)}
-          disabled={page >= totalPages}
-          className="h-8 border-line bg-white px-2.5 text-[11.5px] font-medium text-ink hover:bg-muted"
-        >
-          Next
-          <ChevronRight aria-hidden className="size-3.5" />
-        </Button>
-      </nav>
+      <PageNav page={page} totalPages={totalPages} onPageChange={onPageChange} />
     </div>
   );
 }
@@ -322,27 +288,12 @@ export function BusinessOwnerTable({
                       )}
                     >
                       {canSort ? (
-                        <button
-                          type="button"
+                        <SortButton
+                          sorted={sorted}
                           onClick={column.getToggleSortingHandler()}
-                          className="-ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/50"
                         >
                           {content}
-                          {sorted === "asc" ? (
-                            <ArrowUp aria-hidden className="size-3 text-navy-700" />
-                          ) : sorted === "desc" ? (
-                            <ArrowDown aria-hidden className="size-3 text-navy-700" />
-                          ) : (
-                            <ChevronsUpDown aria-hidden className="size-3 text-[#A3B0C2]" />
-                          )}
-                          <span className="sr-only">
-                            {sorted === "asc"
-                              ? "sorted ascending"
-                              : sorted === "desc"
-                                ? "sorted descending"
-                                : "not sorted"}
-                          </span>
-                        </button>
+                        </SortButton>
                       ) : (
                         content
                       )}

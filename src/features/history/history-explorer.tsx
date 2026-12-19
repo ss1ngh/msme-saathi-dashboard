@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { SearchX, UsersRound } from "lucide-react";
+import { ActionButton } from "@/components/ui/action";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -143,13 +144,9 @@ export function HistoryExplorer({
           title="Could not refresh this view — showing the last loaded results"
           description={errorMessage(query.error)}
           action={
-            <button
-              type="button"
-              onClick={() => void query.refetch()}
-              className="inline-flex h-9 items-center rounded-lg border border-line bg-white px-3.5 text-[12.5px] font-medium text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
-            >
+            <ActionButton variant="outline" onClick={() => void query.refetch()}>
               Try again
-            </button>
+            </ActionButton>
           }
         />
       ) : null}
@@ -196,13 +193,7 @@ export function HistoryExplorer({
               title="Business owners could not be loaded"
               description={errorMessage(query.error)}
               action={
-                <button
-                  type="button"
-                  onClick={() => void query.refetch()}
-                  className="inline-flex h-9 items-center rounded-lg bg-brand-blue px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
-                >
-                  Retry
-                </button>
+                <ActionButton onClick={() => void query.refetch()}>Retry</ActionButton>
               }
             />
           </div>
@@ -214,13 +205,9 @@ export function HistoryExplorer({
                 title="No business owners match these filters"
                 description="Try a different search term or date range, or clear the filters to see everyone."
                 action={
-                  <button
-                    type="button"
-                    onClick={resetFilters}
-                    className="inline-flex h-9 items-center rounded-lg bg-brand-blue px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
-                  >
+                  <ActionButton onClick={resetFilters}>
                     Clear search and filters
-                  </button>
+                  </ActionButton>
                 }
               />
             ) : (

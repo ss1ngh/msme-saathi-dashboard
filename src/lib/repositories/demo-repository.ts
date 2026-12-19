@@ -4,39 +4,33 @@ import {
   type DemoPartnerTotals,
 } from "@/data/demo/dataset";
 import { toIsoDate } from "@/lib/format";
+import { getRangeStartDate } from "@/lib/programme";
 import {
-  PILOT_TARGETS,
-  PROGRESS_LABELS,
-  TIME_TO_ACTION_TARGET,
-  progressBarWidth,
-} from "@/lib/programme";
+  buildMetrics,
+  buildProgressItems,
+  METRIC_ACTIVITY_TYPES,
+  OWNER_METRIC_KEYS,
+  round1,
+  type AggregatedTotals,
+} from "@/lib/metrics";
 import type { ProgrammeRepository } from "@/lib/repositories/types";
-import type {
-  BusinessOwner,
-  BusinessOwnerSummary,
-} from "@/types/business-owner";
+import type { BusinessOwner, BusinessOwnerSummary } from "@/types/business-owner";
 import type { Conversation } from "@/types/conversation";
 import type {
   BusinessOwnerQuery,
-  DashboardMetric,
   MetricKey,
   OverviewData,
   OverviewFilters,
   PartnerPerformance,
-  ProgrammeProgressItem,
 } from "@/types/dashboard";
-import type { ActivityType, ProgrammeActivity } from "@/types/activity";
+import type { ProgrammeActivity } from "@/types/activity";
 import {
   METRIC_DETAIL_PAGE_SIZE,
   type MetricDetail,
   type MetricDetailActivity,
   type MetricDetailOwner,
 } from "@/types/metric-detail";
-import type {
-  ConversationStatus,
-  DataSourceKind,
-  DateRangeKey,
-} from "@/types/common";
+import type { ConversationStatus, DataSourceKind, DateRangeKey } from "@/types/common";
 
 const RANGE_FACTOR: Record<DateRangeKey, number> = {
   all: 1,
@@ -56,42 +50,9 @@ const RANGE_RATE_DELTA: Record<DateRangeKey, number> = {
   "7d": -3,
 };
 
-const RANGE_DAYS: Record<DateRangeKey, number | null> = {
-  all: null,
-  "1y": 365,
-  "6m": 180,
-  "90d": 90,
-  "30d": 30,
-  "7d": 7,
-};
-
-function round1(value: number): number {
-  return Math.round(value * 10) / 10;
-}
-
 function clampPercent(value: number): number {
   return Math.max(0, Math.min(100, value));
 }
-
-export function getDemoRangeStart(range: DateRangeKey, now: Date): Date | null {
-  const days = RANGE_DAYS[range];
-  if (days === null) return null;
-  return new Date(now.getTime() - (days - 1) * 24 * 60 * 60 * 1000);
-}
-
-export type AggregatedTotals = {
-  consentingMsmes: number;
-  profilesCompleted: number;
-  creditReadinessPacks: number;
-  complianceChecklists: number;
-  referrals: number;
-  escalationsTotal: number;
-  escalationsHandled: number;
-  advisedStepUsers: number;
-  timeToActionReductionPct: number;
-  satisfactionPct: number;
-  byPartner: PartnerPerformance[];
-};
 
 function aggregatePartnerTotals(
   partnerTotals: DemoPartnerTotals[],
@@ -145,141 +106,6 @@ function aggregatePartnerTotals(
       onboardedCount: entry.consentingMsmes,
     })),
   };
-}
-
-export function buildProgressItems(totals: AggregatedTotals): ProgrammeProgressItem[] {
-  const advisedStepRate =
-    totals.consentingMsmes > 0
-      ? round1((totals.advisedStepUsers / totals.consentingMsmes) * 100)
-      : 0;
-
-  const entries: { key: keyof typeof PILOT_TARGETS; current: number }[] = [
-    { key: "consentingMsmes", current: totals.consentingMsmes },
-    { key: "profilesCompleted", current: totals.profilesCompleted },
-    { key: "creditReadinessPacks", current: totals.creditReadinessPacks },
-    { key: "complianceChecklists", current: totals.complianceChecklists },
-    { key: "referrals", current: totals.referrals },
-    { key: "advisedStepRate", current: advisedStepRate },
-    { key: "satisfactionRate", current: totals.satisfactionPct },
-  ];
-
-  return entries.map(({ key, current }) => {
-    const target = PILOT_TARGETS[key];
-    const percent = round1((current / target) * 100);
-    return {
-      key,
-      label: PROGRESS_LABELS[key],
-      current,
-      target,
-      unit: key === "advisedStepRate" || key === "satisfactionRate" ? "percent" : "count",
-      percent,
-      barPercent: progressBarWidth(percent),
-    };
-  });
-}
-
-function progressToTarget(key: keyof typeof PILOT_TARGETS, value: number): number {
-  const target = PILOT_TARGETS[key];
-  return round1((value / target) * 100);
-}
-
-export function buildMetrics(totals: AggregatedTotals): DashboardMetric[] {
-  const advisedStepRate =
-    totals.consentingMsmes > 0
-      ? round1((totals.advisedStepUsers / totals.consentingMsmes) * 100)
-      : 0;
-  const escalationRate =
-    totals.escalationsTotal > 0
-      ? round1((totals.escalationsHandled / totals.escalationsTotal) * 100)
-      : 0;
-
-  return [
-    {
-      key: "consentingMsmes",
-      label: "Consenting MSMEs",
-      value: totals.consentingMsmes,
-      unit: "count",
-      target: PILOT_TARGETS.consentingMsmes,
-      progressPercent: progressToTarget("consentingMsmes", totals.consentingMsmes),
-      description:
-        "Unique MSME owners who have given consent for MSME Saathi to use their data for programme support and monitoring.",
-    },
-    {
-      key: "profilesCompleted",
-      label: "Profiles Completed",
-      value: totals.profilesCompleted,
-      unit: "count",
-      target: PILOT_TARGETS.profilesCompleted,
-      progressPercent: progressToTarget("profilesCompleted", totals.profilesCompleted),
-      description:
-        "MSMEs that have completed their business profile and diagnostic, giving counsellors enough context to offer relevant support.",
-    },
-    {
-      key: "creditReadinessPacks",
-      label: "Credit-Readiness Packs",
-      value: totals.creditReadinessPacks,
-      unit: "count",
-      target: PILOT_TARGETS.creditReadinessPacks,
-      progressPercent: progressToTarget("creditReadinessPacks", totals.creditReadinessPacks),
-      description:
-        "Document and assessment packs generated to help an MSME prepare for a lender conversation. A pack is not a loan application or an approval.",
-    },
-    {
-      key: "complianceChecklists",
-      label: "Compliance Checklists",
-      value: totals.complianceChecklists,
-      unit: "count",
-      target: PILOT_TARGETS.complianceChecklists,
-      progressPercent: progressToTarget("complianceChecklists", totals.complianceChecklists),
-      description:
-        "Action checklists generated by the Compliance Navigator so owners know which registrations and filings to review. MSME Saathi does not file returns.",
-    },
-    {
-      key: "referrals",
-      label: "Institutional / Market Referrals",
-      value: totals.referrals,
-      unit: "count",
-      target: PILOT_TARGETS.referrals,
-      progressPercent: progressToTarget("referrals", totals.referrals),
-      description:
-        "Referred connections to institutions, schemes or market channels. Institutional referrals are created only after the required human approval.",
-    },
-    {
-      key: "escalationsHandled",
-      label: "Escalations Handled",
-      value: totals.escalationsHandled,
-      unit: "count",
-      target: null,
-      progressPercent: escalationRate,
-      description:
-        "Counsellor escalations raised by the platform that have been resolved. The bar shows the share of all raised escalations that were handled.",
-      secondary: {
-        label: "of",
-        value: totals.escalationsHandled,
-        total: totals.escalationsTotal,
-      },
-    },
-    {
-      key: "timeToActionReduction",
-      label: "Time to Next Relevant Action",
-      value: totals.timeToActionReductionPct,
-      unit: "percent",
-      target: TIME_TO_ACTION_TARGET,
-      progressPercent: round1((totals.timeToActionReductionPct / TIME_TO_ACTION_TARGET) * 100),
-      description:
-        "Reduction in the time between an owner's question and their next relevant action, compared with the baseline journey. A larger reduction is a positive outcome; the pilot target is 25%.",
-    },
-    {
-      key: "advisedStepRate",
-      label: "Users Taking an Advised Step",
-      value: advisedStepRate,
-      unit: "percent",
-      target: PILOT_TARGETS.advisedStepRate,
-      progressPercent: progressToTarget("advisedStepRate", advisedStepRate),
-      description:
-        "Share of consenting MSME owners who completed at least one step recommended by MSME Saathi, such as gathering documents or updating a registration.",
-    },
-  ];
 }
 
 function matchesSearch(owner: BusinessOwner, q: string): boolean {
@@ -360,33 +186,6 @@ function filterConversationsForOwner(
     .sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt));
 }
 
-export const METRIC_ACTIVITY_TYPES: Record<MetricKey, ActivityType[]> = {
-  consentingMsmes: [],
-  profilesCompleted: [],
-  creditReadinessPacks: ["Credit-readiness pack generated"],
-  complianceChecklists: ["Compliance checklist generated"],
-  referrals: ["Institutional referral created", "Market access guidance requested"],
-  escalationsHandled: [
-    "Counsellor escalation raised",
-    "Counsellor escalation resolved",
-  ],
-  timeToActionReduction: [
-    "Business profile completed",
-    "Compliance checklist generated",
-    "Credit-readiness pack generated",
-    "Market access guidance requested",
-    "Business Setup pack completed",
-    "Institutional referral created",
-  ],
-  advisedStepRate: [],
-};
-
-export const OWNER_METRIC_KEYS: MetricKey[] = [
-  "consentingMsmes",
-  "profilesCompleted",
-  "advisedStepRate",
-];
-
 function buildDemoMetricDetail(
   dataset: DemoDataset,
   metricKey: MetricKey,
@@ -396,7 +195,7 @@ function buildDemoMetricDetail(
   const generatedAt = dataset.now.toISOString();
   const partnerById = new Map(dataset.partners.map((partner) => [partner.id, partner]));
   const ownerById = new Map(dataset.owners.map((owner) => [owner.id, owner]));
-  const rangeStart = getDemoRangeStart(filters.range, dataset.now);
+  const rangeStart = getRangeStartDate(filters.range, dataset.now);
 
   const activitiesInScope = dataset.activities.filter((activity) => {
     const owner = ownerById.get(activity.businessOwnerId);
@@ -514,10 +313,6 @@ export function createDemoRepository(
   return {
     dataSource,
 
-    async getPartners() {
-      return buildDemoDataset(now()).partners;
-    },
-
     async getOverview(filters): Promise<OverviewData> {
       const dataset: DemoDataset = buildDemoDataset(now());
       const generatedAt = dataset.now.toISOString();
@@ -539,7 +334,7 @@ export function createDemoRepository(
         };
       });
 
-      const rangeStart = getDemoRangeStart(filters.range, dataset.now);
+      const rangeStart = getRangeStartDate(filters.range, dataset.now);
       const recentActivity: ProgrammeActivity[] = dataset.activities
         .filter((activity) => {
           if (rangeStart && new Date(activity.createdAt) < rangeStart) return false;

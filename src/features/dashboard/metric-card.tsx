@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { InfoHint } from "@/components/ui/info-hint";
-import { formatNumber, formatPercent } from "@/lib/format";
+import { formatMetricValue, formatNumber, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { DashboardMetric, MetricKey } from "@/types/dashboard";
 
@@ -29,61 +29,49 @@ const ICONS: Record<MetricKey, LucideIcon> = {
 
 const TONES: Record<
   MetricKey,
-  { card: string; icon: string; bar: string; track: string }
+  { card: string; icon: string; bar: string }
 > = {
   consentingMsmes: {
     card: "bg-white",
     icon: "bg-[#EFF6FF] text-[#2563EB]",
     bar: "bg-[#2563EB]",
-    track: "bg-[#E2E8F0]",
   },
   profilesCompleted: {
     card: "bg-[#F8FAFC]",
     icon: "bg-[#EFF6FF] text-[#2563EB]",
     bar: "bg-[#2563EB]",
-    track: "bg-[#E2E8F0]",
   },
   creditReadinessPacks: {
     card: "bg-white",
     icon: "bg-[#F1F5F9] text-[#2563EB]",
     bar: "bg-[#3B86F7]",
-    track: "bg-[#E2E8F0]",
   },
   complianceChecklists: {
     card: "bg-[#F8FAFC]",
     icon: "bg-[#EFF6FF] text-[#020817]",
     bar: "bg-[#60A8FB]",
-    track: "bg-[#E2E8F0]",
   },
   referrals: {
     card: "bg-white",
     icon: "bg-[#EFF6FF] text-[#2563EB]",
     bar: "bg-[#2563EB]",
-    track: "bg-[#E2E8F0]",
   },
   escalationsHandled: {
     card: "bg-[#F8FAFC]",
     icon: "bg-[#EFF6FF] text-[#2563EB]",
     bar: "bg-[#2563EB]",
-    track: "bg-[#E2E8F0]",
   },
   timeToActionReduction: {
     card: "bg-white",
     icon: "bg-[#F1F5F9] text-[#2563EB]",
     bar: "bg-[#3B86F7]",
-    track: "bg-[#E2E8F0]",
   },
   advisedStepRate: {
     card: "bg-[#F8FAFC]",
     icon: "bg-[#EFF6FF] text-[#020817]",
     bar: "bg-[#60A8FB]",
-    track: "bg-[#E2E8F0]",
   },
 };
-
-function formatValue(value: number, unit: DashboardMetric["unit"]): string {
-  return unit === "percent" ? formatPercent(value) : formatNumber(value);
-}
 
 export function MetricCard({
   metric,
@@ -149,7 +137,7 @@ export function MetricCard({
 
       <div className="relative mt-4 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-0.5">
         <p className="tabular text-[32px] leading-none font-bold tracking-[-0.035em] text-ink">
-          {formatValue(metric.value, metric.unit)}
+          {formatMetricValue(metric.value, metric.unit)}
         </p>
         {metric.key === "timeToActionReduction" && (
           <span className="text-[11px] font-semibold text-ink/65">reduction</span>
@@ -170,7 +158,7 @@ export function MetricCard({
             <span>
               Target{" "}
               <span className="tabular font-semibold text-ink">
-                {formatValue(metric.target as number, metric.unit)}
+                {formatMetricValue(metric.target as number, metric.unit)}
               </span>
             </span>
           ) : (
@@ -196,7 +184,7 @@ export function MetricCard({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(barPercent)}
-          className={cn("h-1.5 w-full overflow-hidden rounded-full", tone.track)}
+          className="h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]"
         >
           <div
             className={cn(

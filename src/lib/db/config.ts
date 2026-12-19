@@ -11,7 +11,6 @@ import { createLiveRepository } from "@/lib/repositories/live-repository";
 export function getRequestedDataSource(): DataSourceKind {
   const raw = process.env.DATA_SOURCE?.trim().toLowerCase();
   if (!raw || raw === "demo") return "demo";
-  if (raw === "postgres" || raw === "live") return "live";
   return "live";
 }
 

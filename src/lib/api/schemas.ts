@@ -5,7 +5,28 @@ import type { BusinessOwnerQuery, OverviewFilters } from "@/types/dashboard";
 import { DATE_RANGE_VALUES as RANGE_VALUES } from "@/lib/programme";
 
 const emptyToUndefined = (value: unknown) =>
-  typeof value === "string" && value.trim() === "" ? undefined : value;
+  value === null || (typeof value === "string" && value.trim() === "")
+    ? undefined
+    : value;
+
+export function toSearchParams(
+  resolved: Record<string, string | string[] | undefined>,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(resolved)) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (typeof first === "string") params.set(key, first);
+  }
+  return params;
+}
+
+/** Query string for the overview filters, omitting defaults. */
+export function overviewQueryString(filters: OverviewFilters): string {
+  const params = new URLSearchParams();
+  if (filters.range !== "all") params.set("range", filters.range);
+  if (filters.partnerId) params.set("partner", filters.partnerId);
+  return params.toString();
+}
 
 const optionalText = (max: number) =>
   z.preprocess(emptyToUndefined, z.string().trim().max(max).optional());
@@ -27,14 +48,8 @@ const optionalIsoDate = z.preprocess(
 export const dateRangeSchema = z.enum(RANGE_VALUES);
 
 export const overviewQuerySchema = z.object({
-  range: z.preprocess(
-    (value) => (value === null || value === "" ? undefined : value),
-    dateRangeSchema.default("all"),
-  ),
-  partner: z.preprocess(
-    (value) => (value === null || value === "" ? undefined : value),
-    z.string().trim().max(100).optional(),
-  ),
+  range: z.preprocess(emptyToUndefined, dateRangeSchema.default("all")),
+  partner: z.preprocess(emptyToUndefined, z.string().trim().max(100).optional()),
 });
 
 export const metricDetailQuerySchema = overviewQuerySchema.extend({
@@ -73,8 +88,6 @@ export const idParamSchema = z
   .min(1, "An id is required")
   .max(128, "The id is too long")
   .regex(/^[A-Za-z0-9._:-]+$/, "The id contains unsupported characters");
-
-export type ParsedOverviewQuery = OverviewFilters;
 
 export function parseOverviewParams(params: URLSearchParams):
   | { success: true; data: OverviewFilters }

@@ -38,8 +38,3 @@ export type SourceCitation = {
   publisher?: string;
   publishedAt?: string;
 };
-
-export type DataSourceMeta = {
-  kind: DataSourceKind;
-  generatedAt: string;
-};

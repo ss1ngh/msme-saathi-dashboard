@@ -2,7 +2,6 @@
 
 import { Loader2, Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 
 export function BusinessSearch({
   value,
@@ -56,14 +55,5 @@ export function BusinessSearch({
         ) : null}
       </div>
     </div>
-  );
-}
-
-export function SearchHint({ className }: { className?: string }) {
-  return (
-    <p className={cn("text-[11.5px] text-subtle", className)}>
-      Searches names, phone numbers, email addresses and business names. Press Escape to
-      clear.
-    </p>
   );
 }

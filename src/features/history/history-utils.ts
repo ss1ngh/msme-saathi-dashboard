@@ -66,13 +66,18 @@ export function queryMatches(a: BusinessOwnerQuery, b: BusinessOwnerQuery): bool
   );
 }
 
-export function toApiSearchParams(query: BusinessOwnerQuery): string {
+function filterSearchParams(query: BusinessOwnerQuery): URLSearchParams {
   const params = new URLSearchParams();
   if (query.q?.trim()) params.set("q", query.q.trim());
   if (query.agent) params.set("agent", query.agent);
   if (query.status) params.set("status", query.status);
   if (query.from) params.set("from", query.from);
   if (query.to) params.set("to", query.to);
+  return params;
+}
+
+export function toApiSearchParams(query: BusinessOwnerQuery): string {
+  const params = filterSearchParams(query);
   params.set("page", String(query.page));
   params.set("pageSize", String(query.pageSize));
   params.set("sortBy", query.sortBy);
@@ -86,12 +91,7 @@ export function toShareableHistoryUrl(
   query: BusinessOwnerQuery,
   ownerId: string | null,
 ): string {
-  const params = new URLSearchParams();
-  if (query.q?.trim()) params.set("q", query.q.trim());
-  if (query.agent) params.set("agent", query.agent);
-  if (query.status) params.set("status", query.status);
-  if (query.from) params.set("from", query.from);
-  if (query.to) params.set("to", query.to);
+  const params = filterSearchParams(query);
   if (query.page > 1) params.set("page", String(query.page));
   if (query.sortBy !== "lastInteractionAt") params.set("sortBy", query.sortBy);
   if (query.sortDir !== "desc") params.set("sortDir", query.sortDir);

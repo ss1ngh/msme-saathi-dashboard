@@ -10,15 +10,11 @@ import {
   type ColumnDef,
   type SortingState,
 } from "@tanstack/react-table";
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUp,
-  CalendarClock,
-  ChevronsUpDown,
-} from "lucide-react";
+import { ArrowRight, CalendarClock } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SortButton } from "@/components/ui/sort-button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { VersionCell } from "@/components/ui/version-cell";
 import {
   Table,
   TableBody,
@@ -95,18 +91,12 @@ const COLUMNS: ColumnDef<ProgrammeActivity>[] = [
     enableSorting: false,
     accessorFn: (row) =>
       [row.contentVersion, row.ruleVersion].filter(Boolean).join(" ") || "—",
-    cell: ({ row }) => {
-      const { contentVersion, ruleVersion } = row.original;
-      if (!contentVersion && !ruleVersion) {
-        return <span className="text-subtle">—</span>;
-      }
-      return (
-        <span className="tabular flex flex-col gap-0.5 text-[11px] leading-snug text-subtle">
-          {contentVersion ? <span>Content {contentVersion}</span> : null}
-          {ruleVersion ? <span>Rule {ruleVersion}</span> : null}
-        </span>
-      );
-    },
+    cell: ({ row }) => (
+      <VersionCell
+        contentVersion={row.original.contentVersion}
+        ruleVersion={row.original.ruleVersion}
+      />
+    ),
   },
 ];
 
@@ -194,27 +184,12 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
                       )}
                     >
                       {canSort ? (
-                        <button
-                          type="button"
+                        <SortButton
+                          sorted={sorted}
                           onClick={column.getToggleSortingHandler()}
-                          className="-ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 transition-colors duration-150 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/50"
                         >
                           {content}
-                          {sorted === "asc" ? (
-                            <ArrowUp aria-hidden className="size-3 text-navy-700" />
-                          ) : sorted === "desc" ? (
-                            <ArrowDown aria-hidden className="size-3 text-navy-700" />
-                          ) : (
-                            <ChevronsUpDown aria-hidden className="size-3 text-[#A9B6AE]" />
-                          )}
-                          <span className="sr-only">
-                            {sorted === "asc"
-                              ? "sorted ascending"
-                              : sorted === "desc"
-                                ? "sorted descending"
-                                : "not sorted"}
-                          </span>
-                        </button>
+                        </SortButton>
                       ) : (
                         content
                       )}

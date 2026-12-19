@@ -2,15 +2,14 @@ import { Pool } from "pg";
 import { DataSourceError } from "@/lib/db/errors";
 import { toIsoDate } from "@/lib/format";
 import { getRangeStartDate } from "@/lib/programme";
-import type {
-  AggregatedTotals,
-} from "@/lib/repositories/demo-repository";
 import {
   METRIC_ACTIVITY_TYPES,
   OWNER_METRIC_KEYS,
   buildMetrics,
   buildProgressItems,
-} from "@/lib/repositories/demo-repository";
+  round1,
+  type AggregatedTotals,
+} from "@/lib/metrics";
 import type { ProgrammeRepository } from "@/lib/repositories/types";
 import type { ProgrammeActivity } from "@/types/activity";
 import type {
@@ -146,10 +145,6 @@ const SORT_COLUMNS: Record<BusinessOwnerSortField, string> = {
 
 function iso(value: Date | string): string {
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
-}
-
-function round1(value: number): number {
-  return Math.round(value * 10) / 10;
 }
 
 function escapeLike(value: string): string {
@@ -347,10 +342,6 @@ export function createLiveRepository(
 
   return {
     dataSource,
-
-    async getPartners() {
-      return listPartners();
-    },
 
     async getOverview(filters): Promise<OverviewData> {
       const currentTime = now();

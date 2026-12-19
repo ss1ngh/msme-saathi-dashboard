@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Mail, MapPin, MessagesSquare, Phone, X } from "lucide-react";
+import { ActionButton } from "@/components/ui/action";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -136,13 +137,9 @@ export function OwnerConversationsSheet({
               title="Conversations could not be loaded"
               description={errorMessage(query.error)}
               action={
-                <button
-                  type="button"
-                  onClick={() => void query.refetch()}
-                  className="inline-flex h-9 items-center rounded-lg border border-line bg-white px-3.5 text-[12.5px] font-medium text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
-                >
+                <ActionButton variant="outline" onClick={() => void query.refetch()}>
                   Try again
-                </button>
+                </ActionButton>
               }
             />
           ) : (

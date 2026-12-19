@@ -1,6 +1,7 @@
 import type {
   AgentModule,
   ConversationStatus,
+  DataSourceKind,
   SourceCitation,
 } from "@/types/common";
 import type { BusinessOwner } from "@/types/business-owner";
@@ -34,7 +35,7 @@ export type OwnerConversations = {
 };
 
 export type ConversationDetail = {
-  dataSource: import("@/types/common").DataSourceKind;
+  dataSource: DataSourceKind;
   generatedAt: string;
   conversation: Conversation;
   owner: BusinessOwner;

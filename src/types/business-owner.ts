@@ -1,4 +1,4 @@
-import type { DateRangeKey } from "@/types/common";
+import type { ConversationStatus, DataSourceKind } from "@/types/common";
 import type { BusinessOwnerQuery } from "@/types/dashboard";
 
 export type BusinessOwner = {
@@ -16,11 +16,11 @@ export type BusinessOwner = {
 
 export type BusinessOwnerSummary = BusinessOwner & {
   conversationCount: number;
-  latestStatus: import("@/types/common").ConversationStatus | null;
+  latestStatus: ConversationStatus | null;
 };
 
 export type BusinessOwnerSearchResult = {
-  dataSource: import("@/types/common").DataSourceKind;
+  dataSource: DataSourceKind;
   generatedAt: string;
   items: BusinessOwnerSummary[];
   total: number;
@@ -29,5 +29,3 @@ export type BusinessOwnerSearchResult = {
   totalPages: number;
   query: BusinessOwnerQuery;
 };
-
-export type DemoRangePreset = DateRangeKey;

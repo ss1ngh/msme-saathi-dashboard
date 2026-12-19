@@ -1,4 +1,5 @@
 import { formatDistanceToNowStrict } from "date-fns";
+import type { MetricUnit } from "@/types/dashboard";
 
 const IST = "Asia/Kolkata";
 
@@ -12,8 +13,8 @@ export function formatPercent(value: number, fractionDigits = 0): string {
   return `${value.toFixed(fractionDigits)}%`;
 }
 
-export function formatSignedPercent(value: number): string {
-  return `${value > 0 ? "+" : ""}${value.toFixed(0)}%`;
+export function formatMetricValue(value: number, unit: MetricUnit): string {
+  return unit === "percent" ? formatPercent(value) : formatNumber(value);
 }
 
 function istParts(value: string | Date): Record<string, string> {
@@ -60,8 +61,7 @@ export function toIsoDate(value: string | Date): string {
 }
 
 export function formatRelative(value: string | Date): string {
-  const date = typeof value === "string" ? new Date(value) : value;
-  return `${formatDistanceToNowStrict(date, { addSuffix: true })}`;
+  return formatDistanceToNowStrict(new Date(value), { addSuffix: true });
 }
 
 export function initials(name: string): string {

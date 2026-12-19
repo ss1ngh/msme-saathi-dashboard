@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ErrorState } from "@/components/ui/error-state";
+import { LinkButton } from "@/components/ui/action";
 import { PageHeader } from "@/components/ui/page-header";
 import { HistoryExplorer } from "@/features/history/history-explorer";
 import { HISTORY_PAGE_SIZE } from "@/features/history/history-utils";
-import { idParamSchema, parseBusinessOwnerParams } from "@/lib/api/schemas";
+import {
+  idParamSchema,
+  parseBusinessOwnerParams,
+  toSearchParams,
+} from "@/lib/api/schemas";
 import { getRepository } from "@/lib/db/config";
 import { publicDataErrorMessage } from "@/lib/db/errors";
 import type { BusinessOwnerSearchResult } from "@/types/business-owner";
@@ -24,13 +28,7 @@ const DEFAULT_QUERY: BusinessOwnerQuery = {
 };
 
 export default async function HistoryPage({ searchParams }: PageProps<"/history">) {
-  const resolved = await searchParams;
-  const params = new URLSearchParams();
-  Object.entries(resolved).forEach(([key, value]) => {
-    const first = Array.isArray(value) ? value[0] : value;
-    if (typeof first === "string") params.set(key, first);
-  });
-
+  const params = toSearchParams(await searchParams);
   const parsed = parseBusinessOwnerParams(params);
   const requestedQuery = parsed.success ? parsed.data : DEFAULT_QUERY;
   const ownerParam = idParamSchema.safeParse(params.get("owner") ?? "");
@@ -59,14 +57,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
         <ErrorState
           title="Interaction history unavailable"
           description={loadError ?? "The data source did not return a response."}
-          action={
-            <Link
-              href="/history"
-              className="inline-flex h-9 items-center rounded-lg bg-brand-blue px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
-            >
-              Reload page
-            </Link>
-          }
+          action={<LinkButton href="/history">Reload page</LinkButton>}
         />
       ) : (
         <HistoryExplorer

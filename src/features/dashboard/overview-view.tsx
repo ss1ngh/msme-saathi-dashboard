@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { ActionButton } from "@/components/ui/action";
 import type { FilterOption } from "@/components/ui/filter-select";
 import { ErrorState } from "@/components/ui/error-state";
 import { RefreshButton } from "@/components/ui/refresh-button";
@@ -11,6 +12,7 @@ import {
   errorMessage,
   fetchJson,
 } from "@/lib/api/client";
+import { overviewQueryString } from "@/lib/api/schemas";
 import { formatDateTime } from "@/lib/format";
 import { DATE_RANGE_OPTIONS } from "@/lib/programme";
 import { MetricCard } from "@/features/dashboard/metric-card";
@@ -34,6 +36,12 @@ const RANGE_OPTIONS: FilterOption[] = DATE_RANGE_OPTIONS.map((option) => ({
   label: option.label,
 }));
 
+function overviewApiUrl(filters: OverviewFilters): string {
+  const params = new URLSearchParams({ range: filters.range });
+  if (filters.partnerId) params.set("partner", filters.partnerId);
+  return `/api/overview?${params.toString()}`;
+}
+
 export function OverviewView({
   initialData,
   initialFilters,
@@ -50,9 +58,7 @@ export function OverviewView({
   const [progressRange, setProgressRange] = useState<DateRangeKey>("1y");
   const [partnerRange, setPartnerRange] = useState<DateRangeKey>("1y");
 
-  const params = new URLSearchParams({ range: filters.range });
-  if (filters.partnerId) params.set("partner", filters.partnerId);
-  const apiUrl = `/api/overview?${params.toString()}`;
+  const apiUrl = overviewApiUrl(filters);
   const isInitialFilterState =
     filters.range === initialFilters.range && filters.partnerId === initialFilters.partnerId;
 
@@ -67,11 +73,8 @@ export function OverviewView({
     refetchIntervalInBackground: false,
   });
 
-  const cardApiUrl = (range: DateRangeKey) => {
-    const cardParams = new URLSearchParams({ range });
-    if (filters.partnerId) cardParams.set("partner", filters.partnerId);
-    return `/api/overview?${cardParams.toString()}`;
-  };
+  const cardApiUrl = (range: DateRangeKey) =>
+    overviewApiUrl({ range, partnerId: filters.partnerId });
   const cardInitialData = (range: DateRangeKey) =>
     initialCardData &&
     initialCardData.filters.range === range &&
@@ -113,20 +116,14 @@ export function OverviewView({
 
   function applyFilters(next: OverviewFilters) {
     setFilters(next);
-    const nextParams = new URLSearchParams();
-    if (next.range !== "all") nextParams.set("range", next.range);
-    if (next.partnerId) nextParams.set("partner", next.partnerId);
-    const queryString = nextParams.toString();
+    const queryString = overviewQueryString(next);
     window.history.replaceState(null, "", queryString ? `${pathname}?${queryString}` : pathname);
   }
 
   const lastUpdated = data ? `${formatDateTime(data.generatedAt)} IST` : "Loading…";
   const dataSource = data?.dataSource ?? initialData.dataSource;
   const isRefreshing = query.isFetching && !query.isPending;
-  const detailParams = new URLSearchParams();
-  if (filters.range !== "all") detailParams.set("range", filters.range);
-  if (filters.partnerId) detailParams.set("partner", filters.partnerId);
-  const detailQuery = detailParams.toString();
+  const detailQuery = overviewQueryString(filters);
 
   return (
     <div className="space-y-5">
@@ -187,13 +184,9 @@ export function OverviewView({
           title="Refresh failed — showing the last loaded snapshot"
           description={`${errorMessage(query.error)} Last successful update: ${formatDateTime(data.generatedAt)} IST.`}
           action={
-            <button
-              type="button"
-              onClick={() => void query.refetch()}
-              className="inline-flex h-9 items-center rounded-lg border border-line bg-white px-3.5 text-[12.5px] font-medium text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
-            >
+            <ActionButton variant="outline" onClick={() => void query.refetch()}>
               Try again
-            </button>
+            </ActionButton>
           }
         />
       ) : null}
@@ -205,13 +198,7 @@ export function OverviewView({
           title="Programme data unavailable"
           description={errorMessage(query.error)}
           action={
-            <button
-              type="button"
-              onClick={() => void query.refetch()}
-              className="inline-flex h-9 items-center rounded-lg bg-brand-blue px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
-            >
-              Retry
-            </button>
+            <ActionButton onClick={() => void query.refetch()}>Retry</ActionButton>
           }
         />
       ) : data ? (
