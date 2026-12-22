@@ -83,7 +83,7 @@ export function MetricCard({
 }) {
   const Icon = ICONS[metric.key];
   const tone = TONES[metric.key];
-  const barPercent = progressBarWidth(metric.barPercent ?? metric.progressPercent ?? 0);
+  const barPercent = progressBarWidth(metric.progressPercent ?? 0);
   const hasTarget = metric.target !== null && metric.progressPercent !== null;
 
   return (

@@ -20,12 +20,10 @@ import type {
 import type {
   BusinessOwnerQuery,
   MetricKey,
-  DashboardMetric,
   OverviewData,
   OverviewFilters,
   Partner,
   PartnerPerformance,
-  ProgrammeProgressItem,
 } from "@/types/dashboard";
 import {
   METRIC_DETAIL_PAGE_SIZE,
@@ -154,6 +152,7 @@ type ApiCaseRow = {
   status: string;
   partner_channel: string;
   created_at: string;
+  question?: string;
 };
 
 type ApiSessionsPage = {
@@ -618,38 +617,6 @@ function buildAggregatedTotals(context: LoadedContext): AggregatedTotals {
   };
 }
 
-function withRelativeMetricBars(metrics: DashboardMetric[]): DashboardMetric[] {
-  const maxCount = Math.max(
-    0,
-    ...metrics.filter((metric) => metric.unit === "count").map((metric) => metric.value),
-  );
-  return metrics.map((metric) => {
-    let barPercent: number;
-    if (metric.unit === "count") {
-      barPercent = maxCount > 0 ? round1((metric.value / maxCount) * 100) : 0;
-    } else {
-      barPercent = Math.max(0, Math.min(100, round1(metric.value)));
-    }
-    return { ...metric, barPercent };
-  });
-}
-
-function withRelativeProgressBars(items: ProgrammeProgressItem[]): ProgrammeProgressItem[] {
-  const maxCount = Math.max(
-    0,
-    ...items.filter((item) => item.unit === "count").map((item) => item.current),
-  );
-  return items.map((item) => ({
-    ...item,
-    barPercent:
-      item.unit === "count"
-        ? maxCount > 0
-          ? round1((item.current / maxCount) * 100)
-          : 0
-        : Math.max(0, Math.min(100, round1(item.current))),
-  }));
-}
-
 function buildRecentActivity(context: LoadedContext): ProgrammeActivity[] {
   const sessionMap = new Map(context.sessions.map((session) => [session.id, session]));
   const activities = context.activeEvents
@@ -824,6 +791,34 @@ function conversationFromSession(
   };
 }
 
+async function escalationMessageHref(
+  sessionId: string,
+  caseRow: ApiCaseRow | undefined,
+  fallbackTs: string,
+  detailCache: Map<string, ApiSessionDetail | null>,
+): Promise<string> {
+  const base = `/history/${encodeURIComponent(sessionId)}`;
+  let detail = detailCache.get(sessionId);
+  if (detail === undefined) {
+    detail = await fetchSessionDetail(sessionId);
+    detailCache.set(sessionId, detail);
+  }
+  const userMessages = (detail?.conversation ?? []).filter((message) => message.role === "user");
+  if (userMessages.length === 0) return base;
+  const normalize = (value: string) => value.replace(/\s+/g, " ").trim().toLowerCase();
+  const question = caseRow?.question?.trim();
+  let match = question
+    ? [...userMessages].reverse().find((message) => normalize(message.text) === normalize(question))
+    : undefined;
+  if (!match) {
+    const eventTime = new Date(caseRow?.created_at ?? fallbackTs).getTime();
+    match =
+      [...userMessages].reverse().find((message) => new Date(message.created_at).getTime() <= eventTime) ??
+      userMessages[userMessages.length - 1];
+  }
+  return match ? `${base}#message-${encodeURIComponent(match.id)}` : base;
+}
+
 export function createApiRepository(): ProgrammeRepository {
   const dataSource: DataSourceKind = "live";
 
@@ -838,8 +833,8 @@ export function createApiRepository(): ProgrammeRepository {
         generatedAt: context.generatedAt,
         filters,
         partners: context.partners,
-        metrics: withRelativeMetricBars(buildMetrics(totals)),
-        progress: withRelativeProgressBars(buildProgressItems(totals)),
+        metrics: buildMetrics(totals),
+        progress: buildProgressItems(totals),
         partnerPerformance: totals.byPartner,
         recentActivity: buildRecentActivity(context),
       };
@@ -895,14 +890,42 @@ export function createApiRepository(): ProgrammeRepository {
       const filteredEvents = metricEvents(metricKey, context.activeEvents).sort(
         (a, b) => new Date(b.ts).getTime() - new Date(a.ts).getTime(),
       );
-      const items = filteredEvents.map((event) =>
-        detailActivityFromEvent(
+      const escalationHrefs = new Map<string, string>();
+      if (metricKey === "escalationsHandled") {
+        const caseById = new Map(context.activeCases.map((entry) => [entry.id, entry]));
+        const detailCache = new Map<string, ApiSessionDetail | null>();
+        const sessionIds = [
+          ...new Set(
+            filteredEvents
+              .map((event) => event.session_id)
+              .filter((id): id is string => Boolean(id)),
+          ),
+        ];
+        await Promise.all(
+          sessionIds.map(async (sessionId) => {
+            detailCache.set(sessionId, await fetchSessionDetail(sessionId));
+          }),
+        );
+        for (const event of filteredEvents) {
+          if (!event.session_id) continue;
+          const caseRow = event.case_id
+            ? caseById.get(event.case_id) ?? context.cases.find((entry) => entry.id === event.case_id)
+            : undefined;
+          escalationHrefs.set(
+            event.id,
+            await escalationMessageHref(event.session_id, caseRow, event.ts, detailCache),
+          );
+        }
+      }
+      const items = filteredEvents.map((event) => ({
+        ...detailActivityFromEvent(
           event,
           metricKey,
           event.session_id ? sessionMap.get(event.session_id) : undefined,
           event.partner_channel ? partnerName(event.partner_channel) : NOT_COLLECTED,
         ),
-      );
+        ...(escalationHrefs.has(event.id) ? { targetHref: escalationHrefs.get(event.id) } : {}),
+      }));
       const base = asMetricDetailBase(context, metricKey, items.length, requestedPage);
       const start = (base.page - 1) * base.pageSize;
       return { ...base, kind: "activities", items: items.slice(start, start + base.pageSize) };

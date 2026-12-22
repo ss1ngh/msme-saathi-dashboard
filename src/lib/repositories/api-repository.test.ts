@@ -122,8 +122,8 @@ const EVENTS = [
 ];
 
 const CASES = [
-  { id: "case-1", session_id: "s_one", status: "resolved", partner_channel: "A", created_at: "2026-12-22T17:03:00.000Z" },
-  { id: "case-2", session_id: "s_empty", status: "open", partner_channel: "A", created_at: "2026-12-22T15:04:00.000Z" },
+  { id: "case-1", session_id: "s_one", status: "resolved", partner_channel: "A", created_at: "2026-12-22T17:03:00.000Z", question: "What documents do I need for a loan?" },
+  { id: "case-2", session_id: "s_empty", status: "open", partner_channel: "A", created_at: "2026-12-22T15:04:00.000Z", question: "Need a counsellor" },
 ];
 
 const DETAIL = {
@@ -216,9 +216,9 @@ describe("mobile API repository mapping", () => {
     });
     expect(metric("timeToActionReduction")?.value).toBe(50);
     expect(metric("advisedStepRate")?.value).toBe(10);
-    expect(metric("consentingMsmes")?.barPercent).toBe(100);
-    expect(metric("profilesCompleted")?.barPercent).toBe(60);
-    expect(new Set(overview.progress.map((item) => item.barPercent)).size).toBeGreaterThan(1);
+    expect(metric("consentingMsmes")?.progressPercent).toBe(2);
+    expect(overview.progress[0].percent).toBe(2);
+    expect(overview.progress[0].barPercent).toBe(2);
     expect(overview.partnerPerformance[0]).toMatchObject({ id: "A", onboardedCount: 10 });
     expect(overview.progress.length).toBeGreaterThan(0);
     expect(overview.recentActivity.length).toBeGreaterThan(0);
@@ -299,7 +299,10 @@ describe("mobile API repository mapping", () => {
     const activities = await repo.getMetricDetail("escalationsHandled", { range: "all", partnerId: null }, 1);
     expect(activities.kind).toBe("activities");
     if (activities.kind === "activities") {
-      expect(activities.items[0]).toMatchObject({ activityType: "Counsellor escalation raised" });
+      expect(activities.items[0]).toMatchObject({
+        activityType: "Counsellor escalation raised",
+        targetHref: "/history/s_one#message-m1",
+      });
     }
     const owner = await repo.getOwnerWithConversations("s_one");
     expect(owner?.owner.name).toBe("Meena Devi");

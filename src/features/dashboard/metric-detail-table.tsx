@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Inbox } from "lucide-react";
+import { ArrowUpRight, Inbox } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageNav } from "@/components/ui/pagination";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -41,10 +41,10 @@ const ACTIVITY_COLUMNS = [
   "Version",
 ];
 
-function OwnerName({ id, name }: { id: string; name: string }) {
+function OwnerName({ id, name, href }: { id: string; name: string; href?: string }) {
   return (
     <Link
-      href={`/history?owner=${encodeURIComponent(id)}`}
+      href={href ?? `/history?owner=${encodeURIComponent(id)}`}
       className="inline-flex items-center gap-2.5 rounded-md font-medium text-ink transition-colors outline-none hover:text-[#2563eb] hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring/50"
     >
       <span
@@ -159,7 +159,11 @@ function ActivitiesTable({ items }: { items: MetricDetailActivity[] }) {
             className="border-line/80 transition-colors duration-150 hover:bg-[#f8fafc]"
           >
             <TableCell className="px-3 py-3.5 pl-5 align-top whitespace-nowrap sm:pl-6">
-              <OwnerName id={item.businessOwnerId} name={item.businessOwnerName} />
+              <OwnerName
+                id={item.businessOwnerId}
+                name={item.businessOwnerName}
+                href={item.targetHref}
+              />
             </TableCell>
             <TableCell className="px-3 py-3.5 align-top text-[12.5px] font-medium whitespace-nowrap text-ink">
               {item.businessName}
@@ -168,7 +172,17 @@ function ActivitiesTable({ items }: { items: MetricDetailActivity[] }) {
               {item.ownerLocation}
             </TableCell>
             <TableCell className="px-3 py-3.5 align-top text-[12.5px] font-medium text-ink">
-              {item.activityType}
+              {item.targetHref ? (
+                <Link
+                  href={item.targetHref}
+                  className="inline-flex items-center gap-1 rounded-sm transition-colors outline-none hover:text-[#2563eb] hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring/50"
+                >
+                  {item.activityType}
+                  <ArrowUpRight aria-hidden className="size-3.5 shrink-0" />
+                </Link>
+              ) : (
+                item.activityType
+              )}
             </TableCell>
             <TableCell className="px-3 py-3.5 align-top text-[12px] whitespace-nowrap text-subtle">
               {item.module}

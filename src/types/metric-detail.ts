@@ -18,6 +18,8 @@ export type MetricDetailActivity = ProgrammeActivity & {
   ownerLocation: string;
   ownerIndustry: string;
   partnerName: string;
+  /** Optional deep link to the exact chat message that triggered this record. */
+  targetHref?: string;
 };
 
 type MetricDetailBase = {

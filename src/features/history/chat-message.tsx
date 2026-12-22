@@ -46,8 +46,9 @@ export function ChatMessage({
         </div>
 
         <div
+          id={`message-${message.id}`}
           className={cn(
-            "max-w-full rounded-xl border px-4 py-3 text-[13px] leading-[1.7] break-words whitespace-pre-wrap",
+            "max-w-full scroll-mt-24 rounded-xl border px-4 py-3 text-[13px] leading-[1.7] break-words whitespace-pre-wrap target:border-[#2563EB] target:ring-2 target:ring-[#BFDBFE]",
             isUser
               ? "rounded-tr-sm border-[#CFDDF7] bg-[#EAF1FF] text-ink"
               : "rounded-tl-sm border-line bg-white text-ink",

@@ -38,8 +38,6 @@ export type DashboardMetric = {
   target: number | null;
   /** Progress toward target, 0–100+ (not capped). Null when there is no target. */
   progressPercent: number | null;
-  /** Optional value-relative bar width (0–100) for API-mode cards so bars match the displayed number. */
-  barPercent?: number;
   description: string;
   secondary?: {
     label: string;
