@@ -148,10 +148,7 @@ export default async function ConversationPage({
       </section>
 
       {detail.documents !== undefined ? (
-        <UserDocuments
-          documents={detail.documents}
-          dataDeleted={owner.name === "Data deleted"}
-        />
+        <UserDocuments documents={detail.documents} />
       ) : null}
     </div>
   );

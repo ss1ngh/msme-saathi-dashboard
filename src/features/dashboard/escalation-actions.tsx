@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export function EscalationActions({
   caseId,
@@ -14,9 +15,9 @@ export function EscalationActions({
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState<"resolve" | "delete" | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
-  async function run(kind: "resolve" | "delete") {
-    if (kind === "delete" && !window.confirm("Delete this escalation?")) return;
+  async function run(kind: "resolve" | "delete"): Promise<boolean> {
     setBusy(kind);
     try {
       const response = await fetch(`/api/escalations/${encodeURIComponent(caseId)}`, {
@@ -30,11 +31,13 @@ export function EscalationActions({
           | { error?: { message?: string } }
           | null;
         window.alert(payload?.error?.message ?? "Could not update the escalation.");
-        return;
+        return false;
       }
       router.refresh();
+      return true;
     } catch {
       window.alert("Could not reach the dashboard server.");
+      return false;
     } finally {
       setBusy(null);
     }
@@ -71,11 +74,24 @@ export function EscalationActions({
         aria-label="Delete escalation"
         title="Delete escalation"
         disabled={busy !== null}
-        onClick={() => void run("delete")}
+        onClick={() => setConfirmOpen(true)}
         className="size-8 border-line bg-white text-subtle hover:border-[#F0CFCF] hover:bg-[#FEF6F6] hover:text-[#A83232]"
       >
         <Trash2 aria-hidden className="size-4" />
       </Button>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Delete escalation?"
+        description="This will permanently remove this escalation and its records from the dashboard. This action cannot be undone."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        busy={busy === "delete"}
+        onConfirm={async () => {
+          const ok = await run("delete");
+          if (ok) setConfirmOpen(false);
+        }}
+      />
     </div>
   );
 }

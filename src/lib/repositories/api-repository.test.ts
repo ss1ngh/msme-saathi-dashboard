@@ -73,7 +73,7 @@ const SESSIONS = [
     source: "direct",
     consent_active: true,
     data_deleted: false,
-    profile: null,
+    profile: { name: "", district: null, sector: undefined },
     counts: { messages: 0, documents: 0, cases: 0 },
   },
 ];
@@ -247,8 +247,8 @@ describe("mobile API repository mapping", () => {
       sortBy: "lastInteractionAt",
       sortDir: "desc",
     });
-    expect(result.total).toBe(3);
-    expect(result.items.map((item) => item.name)).toEqual(["Meena Devi", "Data deleted", "Not collected"]);
+    expect(result.total).toBe(2);
+    expect(result.items.map((item) => item.name)).toEqual(["Meena Devi", "—"]);
     expect(result.items[0]).toMatchObject({
       id: "s_one",
       location: "Varanasi",
@@ -256,12 +256,13 @@ describe("mobile API repository mapping", () => {
       latestStatus: "referred",
       conversationCount: 1,
     });
+    expect(result.items.some((item) => item.id === "s_deleted")).toBe(false);
     expect(result.items[1]).toMatchObject({
-      id: "s_deleted",
-      location: "Not collected",
-      latestStatus: "completed",
+      id: "s_empty",
+      location: "—",
+      latestStatus: "escalated",
+      phone: "—",
     });
-    expect(result.items[2].phone).toBe("Not collected");
   });
 
   it("maps chat history when a counsellor opens a conversation and audits via open=1", async () => {

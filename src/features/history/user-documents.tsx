@@ -27,7 +27,7 @@ const DOCUMENT_LABELS: Record<string, string> = {
 export function documentTypeLabel(type: string): string {
   const key = type.trim().toLowerCase();
   if (DOCUMENT_LABELS[key]) return DOCUMENT_LABELS[key];
-  if (!key) return "Not collected";
+  if (!key) return "—";
   return key
     .split(/[_\s-]+/)
     .filter(Boolean)
@@ -75,7 +75,7 @@ function fieldLabel(documentType: string, key: string): string {
 }
 
 function fieldValue(key: string, value: string): string {
-  if (!value) return "Not collected";
+  if (!value) return "—";
   if (key === "last4") {
     return /^XXXX-/i.test(value) ? value : `XXXX-${value}`;
   }
@@ -91,7 +91,7 @@ function MaskedFields({
 }) {
   const entries = Object.entries(fields);
   if (entries.length === 0) {
-    return <p className="text-[12.5px] text-subtle">Not collected</p>;
+    return <p className="text-[12.5px] text-subtle">—</p>;
   }
   return (
     <dl className="space-y-1">
@@ -105,13 +105,7 @@ function MaskedFields({
   );
 }
 
-export function UserDocuments({
-  documents,
-  dataDeleted,
-}: {
-  documents: ConversationDocument[];
-  dataDeleted: boolean;
-}) {
+export function UserDocuments({ documents }: { documents: ConversationDocument[] }) {
   const [selected, setSelected] = useState<ConversationDocument | null>(null);
 
   return (
@@ -128,7 +122,7 @@ export function UserDocuments({
 
         {documents.length === 0 ? (
           <p className="px-5 py-5 text-[12.5px] text-subtle sm:px-6">
-            {dataDeleted ? "Data deleted." : "No documents uploaded."}
+            No documents uploaded.
           </p>
         ) : (
           <div className="overflow-x-auto">

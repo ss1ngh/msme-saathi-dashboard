@@ -40,7 +40,7 @@ import {
  * original layout and KPI definitions.
  */
 
-const NOT_COLLECTED = "Not collected";
+const NOT_COLLECTED = "—";
 const PARTNER_CHANNELS = ["A", "B", "C", "D"] as const;
 const DEFAULT_TIME_TO_ACTION_BASELINE_MIN = 60;
 
@@ -307,7 +307,7 @@ function sessionIsDeleted(session: ApiSessionRow | ApiSessionDetail): boolean {
 }
 
 function sessionName(session: ApiSessionRow | ApiSessionDetail): string {
-  if (sessionIsDeleted(session)) return "Data deleted";
+  if (sessionIsDeleted(session)) return NOT_COLLECTED;
   return textOrNotCollected(session.profile?.name);
 }
 
@@ -814,9 +814,7 @@ function conversationFromSession(
   const lastMessageAt =
     lastMessage?.created_at ??
     ("last_seen_at" in session && session.last_seen_at ? session.last_seen_at : startedAt);
-  const title = sessionIsDeleted(session)
-    ? "Data deleted"
-    : `Conversation with ${sessionName(session)}`;
+  const title = `Conversation with ${sessionName(session)}`;
   return {
     id,
     businessOwnerId: id,
@@ -1027,6 +1025,7 @@ export function createApiRepository(): ProgrammeRepository {
       }
 
       const rows = sessions
+        .filter((session) => !sessionIsDeleted(session) && Boolean(session.profile))
         .map((session) => {
           const caseRow = caseBySession.get(session.id);
           const messageCount = session.counts?.messages ?? 0;
@@ -1128,7 +1127,7 @@ export function createApiRepository(): ProgrammeRepository {
 
     async getOwnerWithConversations(ownerId): Promise<OwnerConversations | null> {
       const detail = await fetchSessionDetail(ownerId);
-      if (!detail) return null;
+      if (!detail || sessionIsDeleted(detail)) return null;
       const owner = ownerFromSession(detail, detail.last_seen_at ?? null);
       return {
         owner,
@@ -1139,7 +1138,7 @@ export function createApiRepository(): ProgrammeRepository {
     async getConversationDetail(conversationId): Promise<ConversationDetail | null> {
       // Opening the transcript is the counsellor opening the session, so audit once here.
       const detail = await fetchSessionDetail(conversationId, true);
-      if (!detail) return null;
+      if (!detail || sessionIsDeleted(detail)) return null;
       const messages = (detail.conversation ?? []).map((message) =>
         mapMessage(message, detail.session_id),
       );
