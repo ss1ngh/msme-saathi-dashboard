@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Bell, ChevronRight, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -75,6 +75,7 @@ export function AppHeader({
   connectionState: DataConnectionState;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const crumbs = getCrumbs(pathname);
   const state = connectionState === "demo" ? null : STATE_COPY[connectionState];
 
@@ -170,6 +171,20 @@ export function AppHeader({
           </Tooltip>
 
           <span aria-hidden className="hidden h-6 w-px bg-line sm:block" />
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={async () => {
+              await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+              router.push("/login");
+              router.refresh();
+            }}
+            className="h-8 border-line bg-white px-2.5 text-[11.5px] font-medium text-ink hover:bg-muted"
+          >
+            Sign out
+          </Button>
 
           <div className="flex items-center gap-2.5">
             <span

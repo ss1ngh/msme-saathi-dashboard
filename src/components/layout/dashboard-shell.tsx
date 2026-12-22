@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { cn } from "@/lib/utils";
@@ -13,8 +14,11 @@ export function DashboardShell({
   children: ReactNode;
   connectionState: DataConnectionState;
 }) {
+  const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const showTopRule =
+    pathname === "/" || pathname === "/history" || pathname.startsWith("/overview/");
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -37,10 +41,12 @@ export function DashboardShell({
           collapsed ? "lg:pl-[84px]" : "lg:pl-[264px]",
         )}
       >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-[76px] z-20 hidden h-px bg-line lg:block"
-        />
+        {showTopRule ? (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-[76px] z-20 hidden h-px bg-line lg:block"
+          />
+        ) : null}
         <AppHeader
           onOpenMobile={() => setMobileOpen(true)}
           connectionState={connectionState}
@@ -54,7 +60,7 @@ export function DashboardShell({
         </main>
         <footer className="mx-auto flex w-full max-w-[1440px] flex-col gap-1 px-4 pb-6 text-[11px] text-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <span>MSME Saathi · SIDBI programme dashboard</span>
-          <span>Local review build · Authentication not enabled</span>
+          <span>Password protected</span>
         </footer>
       </div>
     </div>

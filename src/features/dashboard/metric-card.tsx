@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { InfoHint } from "@/components/ui/info-hint";
 import { formatMetricValue, formatNumber, formatPercent } from "@/lib/format";
+import { progressBarWidth } from "@/lib/programme";
 import { cn } from "@/lib/utils";
 import type { DashboardMetric, MetricKey } from "@/types/dashboard";
 
@@ -82,7 +83,7 @@ export function MetricCard({
 }) {
   const Icon = ICONS[metric.key];
   const tone = TONES[metric.key];
-  const barPercent = Math.min(100, Math.max(0, metric.progressPercent ?? 0));
+  const barPercent = progressBarWidth(metric.barPercent ?? metric.progressPercent ?? 0);
   const hasTarget = metric.target !== null && metric.progressPercent !== null;
 
   return (

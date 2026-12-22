@@ -34,10 +34,24 @@ export type OwnerConversations = {
   conversations: Conversation[];
 };
 
+export type ConversationDocument = {
+  id: string;
+  type: string;
+  status: string;
+  method: string;
+  confidence: number;
+  maskedFields: Record<string, string>;
+  fileStored: boolean;
+  createdAt: string;
+  expiresAt: string;
+};
+
 export type ConversationDetail = {
   dataSource: DataSourceKind;
   generatedAt: string;
   conversation: Conversation;
   owner: BusinessOwner;
   messages: Message[];
+  /** Present for API-backed transcripts; demo data does not carry documents. */
+  documents?: ConversationDocument[];
 };

@@ -7,6 +7,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { LinkButton } from "@/components/ui/action";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ChatTranscript } from "@/features/history/chat-transcript";
+import { UserDocuments } from "@/features/history/user-documents";
 import { idParamSchema } from "@/lib/api/schemas";
 import { getRepository } from "@/lib/db/config";
 import { publicDataErrorMessage } from "@/lib/db/errors";
@@ -37,7 +38,7 @@ export default async function ConversationPage({
 
   if (loadError) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-6 pt-3 sm:pt-4 lg:pt-6">
         <Link
           href="/history"
           className="inline-flex items-center gap-1.5 rounded-sm text-[12.5px] font-medium text-subtle transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -64,7 +65,7 @@ export default async function ConversationPage({
   const backHref = `/history?owner=${encodeURIComponent(owner.id)}`;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pt-3 sm:pt-4 lg:pt-6">
       <div>
         <Link
           href={backHref}
@@ -145,6 +146,13 @@ export default async function ConversationPage({
 
         <ChatTranscript messages={messages} ownerName={owner.name} />
       </section>
+
+      {detail.documents !== undefined ? (
+        <UserDocuments
+          documents={detail.documents}
+          dataDeleted={owner.name === "Data deleted"}
+        />
+      ) : null}
     </div>
   );
 }

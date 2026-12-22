@@ -89,6 +89,7 @@ export const CARD_RANGE_OPTIONS: { value: DateRangeKey; label: string }[] = [
 export const DATE_RANGE_VALUES = ["7d", "30d", "90d", "6m", "1y", "all"] as const;
 
 export function progressBarWidth(percent: number): number {
+  if (!Number.isFinite(percent)) return 0;
   return Math.max(0, Math.min(100, percent));
 }
 

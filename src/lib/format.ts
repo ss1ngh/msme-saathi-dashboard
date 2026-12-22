@@ -6,10 +6,12 @@ const IST = "Asia/Kolkata";
 const intlNumber = new Intl.NumberFormat("en-IN");
 
 export function formatNumber(value: number): string {
+  if (!Number.isFinite(value)) return "0";
   return intlNumber.format(Math.round(value));
 }
 
 export function formatPercent(value: number, fractionDigits = 0): string {
+  if (!Number.isFinite(value)) return `${(0).toFixed(fractionDigits)}%`;
   return `${value.toFixed(fractionDigits)}%`;
 }
 

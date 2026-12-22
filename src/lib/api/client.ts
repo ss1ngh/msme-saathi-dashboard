@@ -10,7 +10,7 @@ export class ApiError extends Error {
 
 export const AUTO_REFRESH_INTERVAL_MS = (() => {
   const parsed = Number(process.env.NEXT_PUBLIC_REFRESH_INTERVAL_MS);
-  return Number.isFinite(parsed) && parsed >= 5_000 ? Math.round(parsed) : 30_000;
+  return Number.isFinite(parsed) && parsed >= 5_000 ? Math.round(parsed) : 10_000;
 })();
 
 export async function fetchJson<T>(input: string, init?: RequestInit): Promise<T> {

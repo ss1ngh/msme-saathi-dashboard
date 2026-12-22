@@ -58,17 +58,20 @@ export const METRIC_ACTIVITY_TYPES: Record<MetricKey, ActivityType[]> = {
 };
 
 export function round1(value: number): number {
+  if (!Number.isFinite(value)) return 0;
   return Math.round(value * 10) / 10;
 }
 
 function progressToTarget(key: keyof typeof PILOT_TARGETS, value: number): number {
-  return round1((value / PILOT_TARGETS[key]) * 100);
+  const target = PILOT_TARGETS[key];
+  if (!Number.isFinite(target) || target <= 0 || !Number.isFinite(value)) return 0;
+  return round1((value / target) * 100);
 }
 
 function advisedStepRate(totals: AggregatedTotals): number {
-  return totals.consentingMsmes > 0
-    ? round1((totals.advisedStepUsers / totals.consentingMsmes) * 100)
-    : 0;
+  if (!Number.isFinite(totals.consentingMsmes) || totals.consentingMsmes <= 0) return 0;
+  if (!Number.isFinite(totals.advisedStepUsers)) return 0;
+  return round1((totals.advisedStepUsers / totals.consentingMsmes) * 100);
 }
 
 export function buildProgressItems(totals: AggregatedTotals): ProgrammeProgressItem[] {
@@ -84,7 +87,7 @@ export function buildProgressItems(totals: AggregatedTotals): ProgrammeProgressI
 
   return entries.map(({ key, current }) => {
     const target = PILOT_TARGETS[key];
-    const percent = round1((current / target) * 100);
+    const percent = target > 0 && Number.isFinite(current) ? round1((current / target) * 100) : 0;
     return {
       key,
       label: PROGRESS_LABELS[key],
@@ -99,7 +102,7 @@ export function buildProgressItems(totals: AggregatedTotals): ProgrammeProgressI
 
 export function buildMetrics(totals: AggregatedTotals): DashboardMetric[] {
   const escalationRate =
-    totals.escalationsTotal > 0
+    totals.escalationsTotal > 0 && Number.isFinite(totals.escalationsTotal)
       ? round1((totals.escalationsHandled / totals.escalationsTotal) * 100)
       : 0;
 

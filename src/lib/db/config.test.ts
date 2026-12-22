@@ -46,4 +46,21 @@ describe("data source configuration", () => {
     expect(getConnectionState()).toBe("unavailable");
     await expect(getRepository()).rejects.toMatchObject({ code: "CONFIG" });
   });
+
+  it("selects the API repository only when DATA_SOURCE=api and both server settings are present", async () => {
+    vi.stubEnv("DATA_SOURCE", "api");
+    vi.stubEnv("API_BASE_URL", "");
+    vi.stubEnv("DASHBOARD_API_KEY", "");
+    expect(getConnectionState()).toBe("unavailable");
+    await expect(getRepository()).rejects.toBeInstanceOf(DataSourceError);
+    await expect(getRepository()).rejects.toMatchObject({ code: "CONFIG" });
+
+    vi.stubEnv("API_BASE_URL", "http://localhost:8787");
+    vi.stubEnv("DASHBOARD_API_KEY", "test-key");
+    expect(getConnectionState()).toBe("live");
+    const repo = await getRepository();
+    expect(repo.dataSource).toBe("live");
+    expect(typeof repo.getOverview).toBe("function");
+    expect(typeof repo.searchBusinessOwners).toBe("function");
+  });
 });

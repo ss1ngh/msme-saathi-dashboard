@@ -5,11 +5,13 @@ import type { DateRangeKey } from "@/types/common";
 import type { ProgrammeProgressItem } from "@/types/dashboard";
 
 function formatActual(value: number, unit: ProgrammeProgressItem["unit"]): string {
+  if (!Number.isFinite(value)) return unit === "count" ? "0" : "0%";
   if (unit === "count") return formatNumber(value);
   return `${Number.isInteger(value) ? value.toFixed(0) : value.toFixed(1)}%`;
 }
 
 function formatTarget(value: number, unit: ProgrammeProgressItem["unit"]): string {
+  if (!Number.isFinite(value)) return unit === "count" ? "0" : "0%";
   return unit === "count" ? formatNumber(value) : `${value}%`;
 }
 
