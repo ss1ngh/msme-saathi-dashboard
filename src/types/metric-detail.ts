@@ -20,6 +20,10 @@ export type MetricDetailActivity = ProgrammeActivity & {
   partnerName: string;
   /** Optional deep link to the exact chat message that triggered this record. */
   targetHref?: string;
+  /** New/open escalation waiting to be viewed. */
+  unread?: boolean;
+  /** API case ID for escalation resolve/delete actions. */
+  caseId?: string;
 };
 
 type MetricDetailBase = {

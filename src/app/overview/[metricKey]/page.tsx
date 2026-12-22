@@ -72,6 +72,7 @@ export default async function MetricDetailPage({
   const parsed = parseMetricDetailParams(toSearchParams(await searchParams));
   const filters = parsed.success ? parsed.data.filters : DEFAULT_FILTERS;
   const requestedPage = parsed.success ? parsed.data.page : 1;
+  const sort = parsed.success ? parsed.data.sort : "desc";
 
   let overview: OverviewData | null = null;
   let detail: MetricDetail | null = null;
@@ -80,7 +81,7 @@ export default async function MetricDetailPage({
     const repository = await getRepository();
     [overview, detail] = await Promise.all([
       repository.getOverview(filters),
-      repository.getMetricDetail(metricKey, filters, requestedPage),
+      repository.getMetricDetail(metricKey, filters, requestedPage, sort),
     ]);
   } catch (error) {
     loadError = publicDataErrorMessage(error);
@@ -126,6 +127,13 @@ export default async function MetricDetailPage({
   const buildPageHref = (page: number) => {
     const next = new URLSearchParams(backQuery);
     if (page > 1) next.set("page", String(page));
+    if (sort !== "desc") next.set("sort", sort);
+    const queryString = next.toString();
+    return `/overview/${metricKey}${queryString ? `?${queryString}` : ""}`;
+  };
+  const buildSortHref = (nextSort: "asc" | "desc") => {
+    const next = new URLSearchParams(backQuery);
+    if (nextSort !== "desc") next.set("sort", nextSort);
     const queryString = next.toString();
     return `/overview/${metricKey}${queryString ? `?${queryString}` : ""}`;
   };
@@ -164,6 +172,8 @@ export default async function MetricDetailPage({
 
       <MetricDetailTable
         detail={detail}
+        sort={sort}
+        buildSortHref={buildSortHref}
         buildPageHref={buildPageHref}
         onEmptyAction={
           <LinkButton href={backHref} variant="outline">

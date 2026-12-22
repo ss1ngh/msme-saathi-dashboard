@@ -233,6 +233,43 @@ async function apiGet<T>(path: string): Promise<T> {
   }
 }
 
+async function apiSend<T>(path: string, method: "PATCH" | "DELETE", body?: unknown): Promise<T | null> {
+  const { baseUrl, apiKey } = apiConfig();
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}${path}`, {
+      method,
+      cache: "no-store",
+      headers: {
+        Accept: "application/json",
+        "x-api-key": apiKey,
+        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new DataSourceError("UNAVAILABLE", "The mobile API could not be reached. Try again in a moment.");
+  }
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    if (response.status === 401) {
+      throw new DataSourceError(
+        "UNAVAILABLE",
+        "The mobile API rejected the dashboard credentials. Check DASHBOARD_API_KEY on both servers.",
+      );
+    }
+    throw new DataSourceError(
+      "UNAVAILABLE",
+      `The mobile API returned an error (HTTP ${response.status}). Try again in a moment.`,
+    );
+  }
+  try {
+    return (await response.json()) as T;
+  } catch {
+    return {} as T;
+  }
+}
+
 function emptyKpis(): ApiKpis {
   return {
     consenting_msmes: 0,
@@ -681,7 +718,8 @@ function metricEvents(metricKey: MetricKey, events: ApiEvent[]): ApiEvent[] {
     case "referrals":
       return events.filter((event) => event.type === "case_created");
     case "escalationsHandled":
-      return events.filter((event) => ["case_created", "case_accepted", "case_closed"].includes(event.type));
+      // One record per escalation (case_created); later status is reflected on that row from the case.
+      return events.filter((event) => event.type === "case_created");
     case "timeToActionReduction":
       return events.filter((event) => mapActivityForEvent(event) !== null);
     default:
@@ -803,19 +841,19 @@ async function escalationMessageHref(
     detail = await fetchSessionDetail(sessionId);
     detailCache.set(sessionId, detail);
   }
-  const userMessages = (detail?.conversation ?? []).filter((message) => message.role === "user");
-  if (userMessages.length === 0) return base;
+  const allUserMessages = (detail?.conversation ?? []).filter((message) => message.role === "user");
+  if (allUserMessages.length === 0) return base;
+  const eventTime = new Date(caseRow?.created_at ?? fallbackTs).getTime();
+  const beforeCase = allUserMessages.filter(
+    (message) => new Date(message.created_at).getTime() <= eventTime,
+  );
+  const userMessages = beforeCase.length > 0 ? beforeCase : allUserMessages;
   const normalize = (value: string) => value.replace(/\s+/g, " ").trim().toLowerCase();
   const question = caseRow?.question?.trim();
   let match = question
     ? [...userMessages].reverse().find((message) => normalize(message.text) === normalize(question))
     : undefined;
-  if (!match) {
-    const eventTime = new Date(caseRow?.created_at ?? fallbackTs).getTime();
-    match =
-      [...userMessages].reverse().find((message) => new Date(message.created_at).getTime() <= eventTime) ??
-      userMessages[userMessages.length - 1];
-  }
+  if (!match) match = userMessages[userMessages.length - 1];
   return match ? `${base}#message-${encodeURIComponent(match.id)}` : base;
 }
 
@@ -833,14 +871,29 @@ export function createApiRepository(): ProgrammeRepository {
         generatedAt: context.generatedAt,
         filters,
         partners: context.partners,
-        metrics: buildMetrics(totals),
+        metrics: buildMetrics(totals).map((metric) =>
+          metric.key === "escalationsHandled"
+            ? {
+                ...metric,
+                label: "Escalations",
+                value: totals.escalationsTotal,
+                description:
+                  "Counsellor escalations raised by users. The bar shows the share of all raised escalations that have been resolved.",
+                secondary: {
+                  label: "of",
+                  value: totals.escalationsHandled,
+                  total: totals.escalationsTotal,
+                },
+              }
+            : metric,
+        ),
         progress: buildProgressItems(totals),
         partnerPerformance: totals.byPartner,
         recentActivity: buildRecentActivity(context),
       };
     },
 
-    async getMetricDetail(metricKey, filters, requestedPage): Promise<MetricDetail> {
+    async getMetricDetail(metricKey, filters, requestedPage, sort = "desc"): Promise<MetricDetail> {
       const context = await loadContext(filters);
       const sessionMap = new Map(context.sessions.map((session) => [session.id, session]));
 
@@ -881,16 +934,22 @@ export function createApiRepository(): ProgrammeRepository {
             return session ? ownerDetailFromSession(session, record.reference, record.referenceAt) : null;
           })
           .filter((item): item is MetricDetailOwner => item !== null)
-          .sort((a, b) => new Date(b.referenceAt ?? 0).getTime() - new Date(a.referenceAt ?? 0).getTime());
+          .sort((a, b) => {
+            const diff = new Date(a.referenceAt ?? 0).getTime() - new Date(b.referenceAt ?? 0).getTime();
+            return sort === "asc" ? diff : -diff;
+          });
         const base = asMetricDetailBase(context, metricKey, items.length, requestedPage);
         const start = (base.page - 1) * base.pageSize;
         return { ...base, kind: "owners", items: items.slice(start, start + base.pageSize) };
       }
 
-      const filteredEvents = metricEvents(metricKey, context.activeEvents).sort(
-        (a, b) => new Date(b.ts).getTime() - new Date(a.ts).getTime(),
-      );
+      const filteredEvents = metricEvents(metricKey, context.activeEvents).sort((a, b) => {
+        const diff = new Date(a.ts).getTime() - new Date(b.ts).getTime();
+        return sort === "asc" ? diff : -diff;
+      });
       const escalationHrefs = new Map<string, string>();
+      const escalationUnread = new Set<string>();
+      const escalationResolved = new Set<string>();
       if (metricKey === "escalationsHandled") {
         const caseById = new Map(context.activeCases.map((entry) => [entry.id, entry]));
         const detailCache = new Map<string, ApiSessionDetail | null>();
@@ -911,21 +970,33 @@ export function createApiRepository(): ProgrammeRepository {
           const caseRow = event.case_id
             ? caseById.get(event.case_id) ?? context.cases.find((entry) => entry.id === event.case_id)
             : undefined;
+          if (caseRow?.status === "open") escalationUnread.add(event.id);
+          if (caseRow?.status === "resolved") escalationResolved.add(event.id);
           escalationHrefs.set(
             event.id,
             await escalationMessageHref(event.session_id, caseRow, event.ts, detailCache),
           );
         }
       }
-      const items = filteredEvents.map((event) => ({
-        ...detailActivityFromEvent(
+      const items = filteredEvents.map((event) => {
+        const base = detailActivityFromEvent(
           event,
           metricKey,
           event.session_id ? sessionMap.get(event.session_id) : undefined,
           event.partner_channel ? partnerName(event.partner_channel) : NOT_COLLECTED,
-        ),
-        ...(escalationHrefs.has(event.id) ? { targetHref: escalationHrefs.get(event.id) } : {}),
-      }));
+        );
+        const escalationOverride =
+          metricKey === "escalationsHandled" && escalationResolved.has(event.id)
+            ? { activityType: "Counsellor escalation resolved" as const, status: "resolved" as const }
+            : {};
+        return {
+          ...base,
+          ...escalationOverride,
+          ...(metricKey === "escalationsHandled" && event.case_id ? { caseId: event.case_id } : {}),
+          ...(escalationHrefs.has(event.id) ? { targetHref: escalationHrefs.get(event.id) } : {}),
+          ...(escalationUnread.has(event.id) ? { unread: true } : {}),
+        };
+      });
       const base = asMetricDetailBase(context, metricKey, items.length, requestedPage);
       const start = (base.page - 1) * base.pageSize;
       return { ...base, kind: "activities", items: items.slice(start, start + base.pageSize) };
@@ -1036,6 +1107,23 @@ export function createApiRepository(): ProgrammeRepository {
         totalPages,
         query: { ...query, page, pageSize },
       };
+    },
+
+    async resolveEscalation(caseId: string): Promise<boolean> {
+      const result = await apiSend<{ status?: string }>(
+        `/v1/cases/${encodeURIComponent(caseId)}`,
+        "PATCH",
+        { action: "close" },
+      );
+      return result !== null;
+    },
+
+    async deleteEscalation(caseId: string): Promise<boolean> {
+      const result = await apiSend<{ ok?: boolean }>(
+        `/v1/cases/${encodeURIComponent(caseId)}`,
+        "DELETE",
+      );
+      return result !== null;
     },
 
     async getOwnerWithConversations(ownerId): Promise<OwnerConversations | null> {

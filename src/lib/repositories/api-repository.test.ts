@@ -118,6 +118,7 @@ const EVENTS = [
     kb_version: null,
     step_key: null,
     intent: null,
+    case_id: "case-1",
   },
 ];
 
@@ -211,7 +212,8 @@ describe("mobile API repository mapping", () => {
     expect(metric("complianceChecklists")?.value).toBe(3);
     expect(metric("referrals")?.value).toBe(1);
     expect(metric("escalationsHandled")).toMatchObject({
-      value: 1,
+      label: "Escalations",
+      value: 2,
       secondary: { label: "of", value: 1, total: 2 },
     });
     expect(metric("timeToActionReduction")?.value).toBe(50);
@@ -300,13 +302,34 @@ describe("mobile API repository mapping", () => {
     expect(activities.kind).toBe("activities");
     if (activities.kind === "activities") {
       expect(activities.items[0]).toMatchObject({
-        activityType: "Counsellor escalation raised",
+        activityType: "Counsellor escalation resolved",
+        status: "resolved",
+        caseId: "case-1",
         targetHref: "/history/s_one#message-m1",
       });
     }
     const owner = await repo.getOwnerWithConversations("s_one");
     expect(owner?.owner.name).toBe("Meena Devi");
     expect(owner?.conversations).toHaveLength(1);
+  });
+
+  it("resolves and deletes escalations through the API", async () => {
+    configure();
+    const fetchMock = vi.fn(async () => jsonResponse({ status: "resolved", ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    const repo = createApiRepository();
+    expect(await repo.resolveEscalation?.("case-1")).toBe(true);
+    expect(await repo.deleteEscalation?.("case-1")).toBe(true);
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "http://api.test:8787/v1/cases/case-1",
+      expect.objectContaining({ method: "PATCH", body: JSON.stringify({ action: "close" }) }),
+    );
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "http://api.test:8787/v1/cases/case-1",
+      expect.objectContaining({ method: "DELETE" }),
+    );
   });
 
   it("surfaces upstream auth and server errors as DataSourceError, never demo data", async () => {

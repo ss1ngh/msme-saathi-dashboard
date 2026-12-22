@@ -37,13 +37,13 @@ describe("query validation", () => {
   });
 
   it("parses metric detail filters and pagination, defaulting page to 1", () => {
-    expect(parseMetricDetailParams(new URLSearchParams("range=7d&page=3"))).toEqual({
+    expect(parseMetricDetailParams(new URLSearchParams("range=7d&page=3&sort=asc"))).toEqual({
       success: true,
-      data: { filters: { range: "7d", partnerId: null }, page: 3 },
+      data: { filters: { range: "7d", partnerId: null }, page: 3, sort: "asc" },
     });
     expect(parseMetricDetailParams(new URLSearchParams(""))).toEqual({
       success: true,
-      data: { filters: { range: "all", partnerId: null }, page: 1 },
+      data: { filters: { range: "all", partnerId: null }, page: 1, sort: "desc" },
     });
     expect(
       parseMetricDetailParams(new URLSearchParams("range=6m&partner=partner-a")).success,

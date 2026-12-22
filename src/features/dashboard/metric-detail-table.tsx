@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageNav } from "@/components/ui/pagination";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { VersionCell } from "@/components/ui/version-cell";
+import { EscalationActions } from "@/features/dashboard/escalation-actions";
 import {
   Table,
   TableBody,
@@ -41,7 +42,17 @@ const ACTIVITY_COLUMNS = [
   "Version",
 ];
 
-function OwnerName({ id, name, href }: { id: string; name: string; href?: string }) {
+function OwnerName({
+  id,
+  name,
+  href,
+  unread,
+}: {
+  id: string;
+  name: string;
+  href?: string;
+  unread?: boolean;
+}) {
   return (
     <Link
       href={href ?? `/history?owner=${encodeURIComponent(id)}`}
@@ -54,6 +65,13 @@ function OwnerName({ id, name, href }: { id: string; name: string; href?: string
         {initials(name)}
       </span>
       {name}
+      {unread ? (
+        <span
+          aria-label="New escalation"
+          title="New escalation"
+          className="inline-block size-2 shrink-0 rounded-full bg-[#2563EB]"
+        />
+      ) : null}
     </Link>
   );
 }
@@ -132,6 +150,8 @@ function OwnersTable({ items }: { items: MetricDetailOwner[] }) {
 }
 
 function ActivitiesTable({ items }: { items: MetricDetailActivity[] }) {
+  const showActions = items.some((item) => Boolean(item.caseId));
+  const columns = showActions ? [...ACTIVITY_COLUMNS, "Actions"] : ACTIVITY_COLUMNS;
   return (
     <Table containerClassName="scrollbar-slim" className="border-collapse text-left">
       <caption className="sr-only">
@@ -139,13 +159,13 @@ function ActivitiesTable({ items }: { items: MetricDetailActivity[] }) {
       </caption>
       <TableHeader>
         <TableRow className="border-y border-line bg-[#f8fafc] hover:bg-[#f8fafc]">
-          {ACTIVITY_COLUMNS.map((label, index) => (
+          {columns.map((label, index) => (
             <TableHead
               key={label}
               scope="col"
               className={`h-10 px-3 text-[11.5px] font-medium whitespace-nowrap text-subtle ${
                 index === 0 ? "pl-5 sm:pl-6" : ""
-              } ${index === ACTIVITY_COLUMNS.length - 1 ? "pr-5 sm:pr-6" : ""}`}
+              } ${index === columns.length - 1 ? "pr-5 text-right sm:pr-6" : ""}`}
             >
               {label}
             </TableHead>
@@ -163,6 +183,7 @@ function ActivitiesTable({ items }: { items: MetricDetailActivity[] }) {
                 id={item.businessOwnerId}
                 name={item.businessOwnerName}
                 href={item.targetHref}
+                unread={item.unread}
               />
             </TableCell>
             <TableCell className="px-3 py-3.5 align-top text-[12.5px] font-medium whitespace-nowrap text-ink">
@@ -183,6 +204,13 @@ function ActivitiesTable({ items }: { items: MetricDetailActivity[] }) {
               ) : (
                 item.activityType
               )}
+              {item.unread ? (
+                <span
+                  aria-label="New escalation"
+                  title="New escalation"
+                  className="ml-2 inline-block size-2 shrink-0 rounded-full bg-[#2563EB]"
+                />
+              ) : null}
             </TableCell>
             <TableCell className="px-3 py-3.5 align-top text-[12px] whitespace-nowrap text-subtle">
               {item.module}
@@ -200,6 +228,16 @@ function ActivitiesTable({ items }: { items: MetricDetailActivity[] }) {
                 ruleVersion={item.ruleVersion}
               />
             </TableCell>
+            {showActions ? (
+              <TableCell className="px-3 py-3.5 pr-5 align-top whitespace-nowrap sm:pr-6">
+                {item.caseId ? (
+                  <EscalationActions
+                    caseId={item.caseId}
+                    resolved={item.status === "resolved"}
+                  />
+                ) : null}
+              </TableCell>
+            ) : null}
           </TableRow>
         ))}
       </TableBody>
@@ -209,10 +247,14 @@ function ActivitiesTable({ items }: { items: MetricDetailActivity[] }) {
 
 export function MetricDetailTable({
   detail,
+  sort,
+  buildSortHref,
   buildPageHref,
   onEmptyAction,
 }: {
   detail: MetricDetail;
+  sort?: "asc" | "desc";
+  buildSortHref?: (sort: "asc" | "desc") => string;
   buildPageHref: (page: number) => string;
   onEmptyAction: ReactNode;
 }) {
@@ -243,9 +285,36 @@ export function MetricDetailTable({
             </p>
           ) : null}
         </div>
-        <span className="tabular inline-flex h-7 shrink-0 items-center rounded-lg bg-[#f1f5f9] px-2.5 text-[11px] font-semibold text-[#2563eb]">
-          {detail.total} {noun}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {detail.kind === "activities" && sort && buildSortHref ? (
+            <div
+              role="group"
+              aria-label="Sort records"
+              className="inline-flex items-center rounded-lg border border-line bg-white p-0.5"
+            >
+              {([
+                ["desc", "Latest first"],
+                ["asc", "Earliest first"],
+              ] as const).map(([value, label]) => (
+                <Link
+                  key={value}
+                  href={buildSortHref(value)}
+                  aria-current={sort === value ? "true" : undefined}
+                  className={
+                    sort === value
+                      ? "inline-flex h-6 items-center rounded-md bg-[#2563EB] px-2 text-[11px] font-semibold text-white"
+                      : "inline-flex h-6 items-center rounded-md px-2 text-[11px] font-medium text-subtle hover:text-ink"
+                  }
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
+          ) : null}
+          <span className="tabular inline-flex h-7 shrink-0 items-center rounded-lg bg-[#f1f5f9] px-2.5 text-[11px] font-semibold text-[#2563eb]">
+            {detail.total} {noun}
+          </span>
+        </div>
       </div>
 
       {detail.total === 0 ? (

@@ -16,8 +16,11 @@ export interface ProgrammeRepository {
     metricKey: MetricKey,
     filters: OverviewFilters,
     page: number,
+    sort?: "asc" | "desc",
   ): Promise<MetricDetail>;
   searchBusinessOwners(query: BusinessOwnerQuery): Promise<BusinessOwnerSearchResult>;
   getOwnerWithConversations(ownerId: string): Promise<OwnerConversations | null>;
   getConversationDetail(conversationId: string): Promise<ConversationDetail | null>;
+  resolveEscalation?(caseId: string): Promise<boolean>;
+  deleteEscalation?(caseId: string): Promise<boolean>;
 }
