@@ -90,6 +90,8 @@ export function OverviewView({
     initialData: progressInitial,
     initialDataUpdatedAt: progressInitial ? Date.parse(progressInitial.generatedAt) : undefined,
     placeholderData: keepPreviousData,
+    refetchInterval: AUTO_REFRESH_INTERVAL_MS,
+    refetchIntervalInBackground: false,
   });
   const partnerQuery = useQuery<OverviewData>({
     queryKey: ["card-overview", partnerRange, filters.partnerId],
@@ -97,6 +99,8 @@ export function OverviewView({
     initialData: partnerInitial,
     initialDataUpdatedAt: partnerInitial ? Date.parse(partnerInitial.generatedAt) : undefined,
     placeholderData: keepPreviousData,
+    refetchInterval: AUTO_REFRESH_INTERVAL_MS,
+    refetchIntervalInBackground: false,
   });
 
   const data = query.data;
@@ -154,7 +158,7 @@ export function OverviewView({
           <p className="max-w-2xl text-[13px] leading-relaxed text-subtle">
             Monitor MSME onboarding, engagement, outcomes and programme performance.
           </p>
-          <p className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 self-end text-[11.5px] leading-snug text-subtle lg:self-auto lg:pt-0.5">
+          <p className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 self-end text-[12.5px] leading-snug text-subtle lg:self-auto lg:pt-0.5">
             {dataSource === "live" ? (
               <>
                 <span className="inline-flex items-center gap-1.5">

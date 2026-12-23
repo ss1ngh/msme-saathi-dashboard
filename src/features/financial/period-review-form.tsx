@@ -155,7 +155,7 @@ export function PeriodReviewForm({ period }: { period: FinancialPeriod }) {
             <div key={field.key}>
               <label
                 htmlFor={`${period.id}-${field.key}`}
-                className="mb-1.5 block text-[11px] font-medium text-subtle"
+                className="mb-1.5 block text-[12px] font-medium text-subtle"
               >
                 {field.label} (₹)
               </label>
@@ -168,7 +168,7 @@ export function PeriodReviewForm({ period }: { period: FinancialPeriod }) {
                 placeholder="Unknown"
                 aria-invalid={invalid || undefined}
                 className={cn(
-                  "tabular h-9 w-full rounded-lg border border-line bg-white px-2.5 text-[12.5px] text-ink outline-none placeholder:text-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
+                  "tabular h-9 w-full rounded-lg border border-line bg-white px-2.5 text-[13px] text-ink outline-none placeholder:text-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
                   invalid && "border-danger focus-visible:border-danger focus-visible:ring-danger/20",
                 )}
               />
@@ -181,7 +181,7 @@ export function PeriodReviewForm({ period }: { period: FinancialPeriod }) {
         <div>
           <label
             htmlFor={`${period.id}-bounces`}
-            className="mb-1.5 block text-[11px] font-medium text-subtle"
+            className="mb-1.5 block text-[12px] font-medium text-subtle"
           >
             Inward bounces
           </label>
@@ -192,13 +192,13 @@ export function PeriodReviewForm({ period }: { period: FinancialPeriod }) {
             value={form.inward_bounces}
             onChange={(event) => setField("inward_bounces", event.target.value)}
             placeholder="Unknown"
-            className="tabular h-9 w-full rounded-lg border border-line bg-white px-2.5 text-[12.5px] text-ink outline-none placeholder:text-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
+            className="tabular h-9 w-full rounded-lg border border-line bg-white px-2.5 text-[13px] text-ink outline-none placeholder:text-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
           />
         </div>
         <div>
           <label
             htmlFor={`${period.id}-presented`}
-            className="mb-1.5 block text-[11px] font-medium text-subtle"
+            className="mb-1.5 block text-[12px] font-medium text-subtle"
           >
             Presented debits
           </label>
@@ -209,13 +209,13 @@ export function PeriodReviewForm({ period }: { period: FinancialPeriod }) {
             value={form.presented_debits}
             onChange={(event) => setField("presented_debits", event.target.value)}
             placeholder="Unknown"
-            className="tabular h-9 w-full rounded-lg border border-line bg-white px-2.5 text-[12.5px] text-ink outline-none placeholder:text-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
+            className="tabular h-9 w-full rounded-lg border border-line bg-white px-2.5 text-[13px] text-ink outline-none placeholder:text-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
           />
         </div>
         <div>
           <label
             htmlFor={`${period.id}-counsellor`}
-            className="mb-1.5 block text-[11px] font-medium text-subtle"
+            className="mb-1.5 block text-[12px] font-medium text-subtle"
           >
             Counsellor name (optional)
           </label>
@@ -226,11 +226,11 @@ export function PeriodReviewForm({ period }: { period: FinancialPeriod }) {
             value={form.counsellor}
             onChange={(event) => setField("counsellor", event.target.value)}
             placeholder="Your name"
-            className="h-9 w-full rounded-lg border border-line bg-white px-2.5 text-[12.5px] text-ink outline-none placeholder:text-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
+            className="h-9 w-full rounded-lg border border-line bg-white px-2.5 text-[13px] text-ink outline-none placeholder:text-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
           />
         </div>
         <div className="flex items-end">
-          <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-line bg-white px-2.5 text-[12px] font-medium text-ink">
+          <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-line bg-white px-2.5 text-[13px] font-medium text-ink">
             <input
               type="checkbox"
               checked={form.emi_confirmed}
@@ -245,7 +245,7 @@ export function PeriodReviewForm({ period }: { period: FinancialPeriod }) {
       <div
         aria-live="polite"
         className={cn(
-          "flex items-start gap-2 rounded-xl border px-3 py-2.5 text-[12px] leading-relaxed",
+          "flex items-start gap-2 rounded-xl border px-3 py-2.5 text-[13px] leading-relaxed",
           diff === 0n
             ? "border-[#C5E7D6] bg-[#EDF8F2] text-[#0F7A50]"
             : diff !== null
@@ -296,7 +296,7 @@ export function PeriodReviewForm({ period }: { period: FinancialPeriod }) {
       <div>
         <label
           htmlFor={`${period.id}-note`}
-          className="mb-1.5 block text-[11px] font-medium text-subtle"
+          className="mb-1.5 block text-[12px] font-medium text-subtle"
         >
           Review note (required)
         </label>
@@ -307,18 +307,18 @@ export function PeriodReviewForm({ period }: { period: FinancialPeriod }) {
           value={form.review_note}
           onChange={(event) => setField("review_note", event.target.value)}
           placeholder="What did you check or correct against the statement?"
-          className="w-full rounded-lg border border-line bg-white px-2.5 py-2 text-[12.5px] leading-relaxed text-ink outline-none placeholder:text-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
+          className="w-full rounded-lg border border-line bg-white px-2.5 py-2 text-[13px] leading-relaxed text-ink outline-none placeholder:text-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
         />
       </div>
 
       {error ? (
-        <p role="alert" className="flex items-start gap-1.5 rounded-lg border border-[#F0CFCF] bg-[#FEF1F1] px-3 py-2 text-[12px] text-[#A83232]">
+        <p role="alert" className="flex items-start gap-1.5 rounded-lg border border-[#F0CFCF] bg-[#FEF1F1] px-3 py-2 text-[13px] text-[#A83232]">
           <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
           {error}
         </p>
       ) : null}
       {success ? (
-        <p role="status" className="flex items-start gap-1.5 rounded-lg border border-[#C5E7D6] bg-[#EDF8F2] px-3 py-2 text-[12px] text-[#0F7A50]">
+        <p role="status" className="flex items-start gap-1.5 rounded-lg border border-[#C5E7D6] bg-[#EDF8F2] px-3 py-2 text-[13px] text-[#0F7A50]">
           <CheckCircle2 aria-hidden className="mt-0.5 size-3.5 shrink-0" />
           Review saved and the risk snapshot was recomputed from verified periods only.
         </p>
@@ -328,7 +328,7 @@ export function PeriodReviewForm({ period }: { period: FinancialPeriod }) {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563eb] px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563eb] px-3.5 text-[13px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting ? (
             <Loader2 aria-hidden className="size-3.5 animate-spin" />
@@ -337,7 +337,7 @@ export function PeriodReviewForm({ period }: { period: FinancialPeriod }) {
           )}
           {submitting ? "Saving & recomputing…" : "Save review & recompute"}
         </button>
-        <p className="text-[11.5px] text-subtle">
+        <p className="text-[12.5px] text-subtle">
           Saving re-runs the exact BigInt balance check; only verified months feed the band.
         </p>
       </div>

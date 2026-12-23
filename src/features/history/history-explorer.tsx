@@ -8,7 +8,7 @@ import { ActionButton } from "@/components/ui/action";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { errorMessage, fetchJson } from "@/lib/api/client";
+import { AUTO_REFRESH_INTERVAL_MS, errorMessage, fetchJson } from "@/lib/api/client";
 import { BusinessOwnersSkeleton } from "@/features/history/business-owners-skeleton";
 import { BusinessOwnerTable } from "@/features/history/business-owner-table";
 import { BusinessSearch } from "@/features/history/business-search";
@@ -70,6 +70,8 @@ export function HistoryExplorer({
     initialDataUpdatedAt: isInitialQuery
       ? Date.parse(initialData.generatedAt)
       : undefined,
+    refetchInterval: AUTO_REFRESH_INTERVAL_MS,
+    refetchIntervalInBackground: false,
   });
 
   // Keep the URL shareable without triggering a server navigation for every keystroke.
@@ -164,7 +166,7 @@ export function HistoryExplorer({
           </h2>
           <div className="flex items-center gap-2">
             {dataSource === "live" ? (
-              <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-[#C5E5D4] bg-[#F4FBF7] px-2.5 text-[11px] font-medium text-[#0F7A50]">
+              <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-[#C5E5D4] bg-[#F4FBF7] px-2.5 text-[12px] font-medium text-[#0F7A50]">
                 <span aria-hidden className="size-1.5 rounded-full bg-success" />
                 Live data
               </span>
@@ -172,7 +174,7 @@ export function HistoryExplorer({
             <p
               role="status"
               aria-live="polite"
-              className="tabular shrink-0 text-[12px] font-medium text-subtle"
+              className="tabular shrink-0 text-[13px] font-medium text-subtle"
             >
               {showSkeleton
                 ? state.q.trim()

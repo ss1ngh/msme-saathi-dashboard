@@ -87,7 +87,7 @@ export function CounsellorReply({
           <h2 id="counsellor-reply-heading" className="text-[15px] font-semibold tracking-[-0.005em] text-navy">
             Counsellor reply
           </h2>
-          <p className="mt-1 text-[12px] text-subtle">
+          <p className="mt-1 text-[13px] text-subtle">
             Case <span className="font-medium text-ink">{supportCase.id}</span> · {status.replace("_", " ")}
             {supportCase.counsellor ? ` · ${supportCase.counsellor}` : ""}
             {supportCase.slaDue ? ` · SLA ${formatDateTime(supportCase.slaDue)} IST` : ""}
@@ -95,7 +95,7 @@ export function CounsellorReply({
         </div>
         <div className="flex items-center gap-2">
           <span
-            className={`inline-flex h-6 items-center rounded-full border px-2.5 text-[11px] font-medium ${
+            className={`inline-flex h-6 items-center rounded-full border px-2.5 text-[12px] font-medium ${
               closed
                 ? "border-[#DDE4ED] bg-[#F3F5F8] text-[#56657A]"
                 : "border-[#C5E5D4] bg-[#F4FBF7] text-[#0F7A50]"
@@ -110,7 +110,7 @@ export function CounsellorReply({
               size="sm"
               disabled={closing}
               onClick={() => setConfirmOpen(true)}
-              className="h-8 gap-1.5 rounded-lg px-2.5 text-[11.5px]"
+              className="h-8 gap-1.5 rounded-lg px-2.5 text-[12.5px]"
             >
               <X aria-hidden className="size-3.5" />
               {closing ? "Closing…" : "Close chat"}
@@ -119,25 +119,25 @@ export function CounsellorReply({
         </div>
       </div>
 
-      <p className="mt-3 rounded-lg border border-line bg-[#F8FAFC] px-3.5 py-2.5 text-[12.5px] text-ink">
+      <p className="mt-3 rounded-lg border border-line bg-[#F8FAFC] px-3.5 py-2.5 text-[13px] text-ink">
         <span className="font-medium text-subtle">Owner&apos;s request: </span>
         {supportCase.question || "Requested to talk to a counsellor"}
       </p>
 
       <div className="scrollbar-slim mt-4 max-h-[260px] space-y-2 overflow-y-auto rounded-xl border border-line bg-[#F6F8FC] p-3">
         {messages.length === 0 && status !== "closed" ? (
-          <p className="py-3 text-center text-[12px] text-subtle">No messages yet. Send the first reply below.</p>
+          <p className="py-3 text-center text-[13px] text-subtle">No messages yet. Send the first reply below.</p>
         ) : (
           messages.map((message) => {
             const counsellor = message.sender === "counsellor";
             return (
               <div
                 key={message.id}
-                className={`max-w-[85%] rounded-xl px-3 py-2 text-[12.5px] leading-relaxed ${
+                className={`max-w-[85%] rounded-xl px-3 py-2 text-[13px] leading-relaxed ${
                   counsellor ? "ml-auto bg-navy text-white" : "border border-line bg-white text-ink"
                 }`}
               >
-                <p className="text-[10.5px] font-medium opacity-75">
+                <p className="text-[12px] font-medium opacity-75">
                   {counsellor ? "Counsellor" : ownerName} · {formatDateTime(message.createdAt)} IST
                 </p>
                 <p className="mt-0.5 whitespace-pre-wrap">{message.text}</p>
@@ -146,16 +146,16 @@ export function CounsellorReply({
           })
         )}
         {status === "closed" ? (
-          <p className="pt-2 text-center text-[11.5px] font-medium text-subtle">
+          <p className="pt-2 text-center text-[12.5px] font-medium text-subtle">
             Chat Closed by {closedBy === "user" ? ownerName : "Counsellor"}
           </p>
         ) : null}
       </div>
 
       {status === "closed" ? (
-        <p className="mt-4 text-[12px] text-subtle">This chat is closed for both the business owner and the counsellor.</p>
+        <p className="mt-4 text-[13px] text-subtle">This chat is closed for both the business owner and the counsellor.</p>
       ) : status === "resolved" ? (
-        <p className="mt-4 text-[12px] text-subtle">This case is resolved. Reopen is not available from the read-only dashboard.</p>
+        <p className="mt-4 text-[13px] text-subtle">This case is resolved. Reopen is not available from the read-only dashboard.</p>
       ) : (
         <form onSubmit={sendReply} className="mt-4 flex items-end gap-2">
           <label className="sr-only" htmlFor="counsellor-reply-input">
@@ -173,14 +173,14 @@ export function CounsellorReply({
           <Button
             type="submit"
             disabled={sending || !text.trim()}
-            className="h-11 shrink-0 gap-1.5 rounded-xl px-4 text-[12.5px]"
+            className="h-11 shrink-0 gap-1.5 rounded-xl px-4 text-[13px]"
           >
             <Send aria-hidden className="size-3.5" />
             {sending ? "Sending…" : "Send reply"}
           </Button>
         </form>
       )}
-      {error ? <p className="mt-2 text-[12px] text-red-600">{error}</p> : null}
+      {error ? <p className="mt-2 text-[13px] text-red-600">{error}</p> : null}
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}

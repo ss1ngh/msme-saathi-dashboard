@@ -47,7 +47,7 @@ export function BusinessSearch({
           <button
             type="button"
             onClick={onClear}
-            className="absolute top-1/2 right-2 inline-flex h-7 -translate-y-1/2 items-center gap-1 rounded-md px-2 text-[11.5px] font-medium text-subtle transition-colors outline-none hover:bg-muted hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="absolute top-1/2 right-2 inline-flex h-7 -translate-y-1/2 items-center gap-1 rounded-md px-2 text-[12.5px] font-medium text-subtle transition-colors outline-none hover:bg-muted hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <X aria-hidden className="size-3.5" />
             Clear

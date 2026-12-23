@@ -43,14 +43,14 @@ function OwnerIdentity({
     <div className="flex min-w-0 items-center gap-2.5">
       <span
         aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-full border border-[#DCE5F0] bg-[#EEF3FA] text-[10.5px] font-semibold text-navy-700"
+        className="grid size-8 shrink-0 place-items-center rounded-full border border-[#DCE5F0] bg-[#EEF3FA] text-[12px] font-semibold text-navy-700"
       >
         {initials(owner.name)}
       </span>
       <button
         type="button"
         onClick={() => onOpen(owner.id)}
-        className="truncate rounded-sm text-left text-[12.5px] font-medium text-ink transition-colors outline-none hover:text-[#2563EB] hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="truncate rounded-sm text-left text-[13px] font-medium text-ink transition-colors outline-none hover:text-[#2563EB] hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         {owner.name}
       </button>
@@ -75,7 +75,7 @@ function buildColumns(
       accessorKey: "businessName",
       header: "Business Name",
       cell: ({ row }) => (
-        <span className="block max-w-[132px] text-[12px] leading-snug whitespace-normal text-ink">
+        <span className="block max-w-[132px] text-[13px] leading-snug whitespace-normal text-ink">
           {row.original.businessName}
         </span>
       ),
@@ -86,7 +86,7 @@ function buildColumns(
       header: "Phone",
       enableSorting: false,
       cell: ({ row }) => (
-        <span className="tabular text-[12px] whitespace-nowrap text-subtle">
+        <span className="tabular text-[13px] whitespace-nowrap text-subtle">
           {row.original.phone}
         </span>
       ),
@@ -98,7 +98,7 @@ function buildColumns(
       enableSorting: false,
       cell: ({ row }) => (
         <span
-          className="block max-w-[164px] truncate text-[12px] text-subtle"
+          className="block max-w-[164px] truncate text-[13px] text-subtle"
           title={row.original.email}
         >
           {row.original.email}
@@ -110,7 +110,7 @@ function buildColumns(
       accessorKey: "location",
       header: "Location",
       cell: ({ row }) => (
-        <span className="block max-w-[120px] text-[12px] leading-snug whitespace-normal text-subtle">
+        <span className="block max-w-[120px] text-[13px] leading-snug whitespace-normal text-subtle">
           {row.original.location}
         </span>
       ),
@@ -120,7 +120,7 @@ function buildColumns(
       accessorKey: "conversationCount",
       header: "Conversations",
       cell: ({ row }) => (
-        <span className="tabular inline-flex h-6 min-w-7 items-center justify-center rounded-md bg-muted px-1.5 text-[11.5px] font-semibold text-ink">
+        <span className="tabular inline-flex h-6 min-w-7 items-center justify-center rounded-md bg-muted px-1.5 text-[12.5px] font-semibold text-ink">
           {row.original.conversationCount}
         </span>
       ),
@@ -133,7 +133,7 @@ function buildColumns(
         const value = row.original.lastInteractionAt;
         if (!value) return <span className="text-subtle">—</span>;
         return (
-          <span className="tabular block text-[11.5px] leading-snug whitespace-nowrap text-subtle">
+          <span className="tabular block text-[12.5px] leading-snug whitespace-nowrap text-subtle">
             <span className="block text-ink">{formatDate(value)}</span>
             <span className="block">{formatTime(value)} IST</span>
           </span>
@@ -157,7 +157,7 @@ function buildColumns(
           size="sm"
           onClick={() => onOpenOwner(row.original.id)}
           aria-label={`View conversations for ${row.original.name}`}
-          className="h-8 gap-1.5 border-line bg-white px-2.5 text-[11.5px] font-medium text-ink hover:bg-accent hover:text-[#2563EB]"
+          className="h-8 gap-1.5 border-line bg-white px-2.5 text-[12.5px] font-medium text-ink hover:bg-accent hover:text-[#2563EB]"
         >
           <MessageSquare aria-hidden className="size-3.5" />
           View
@@ -185,7 +185,7 @@ function Pagination({
 
   return (
     <div className="flex flex-col gap-3 border-t border-line px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-      <p className="text-[12px] text-subtle">
+      <p className="text-[13px] text-subtle">
         Showing{" "}
         <span className="tabular font-medium text-ink">
           {from}–{to}
@@ -281,7 +281,7 @@ export function BusinessOwnerTable({
                               : undefined
                       }
                       className={cn(
-                        "h-10 px-2 text-[11.5px] font-medium whitespace-nowrap text-subtle",
+                        "h-10 px-2 text-[12.5px] font-medium whitespace-nowrap text-subtle",
                         index === 0 &&
                           "sticky left-0 z-20 bg-[#F8FAFC] pl-5 shadow-[1px_0_0_#E5EAF1] sm:pl-6",
                         index === headerGroup.headers.length - 1 && "pr-5 sm:pr-6",
@@ -314,7 +314,7 @@ export function BusinessOwnerTable({
                   <TableCell
                     key={cell.id}
                     className={cn(
-                      "px-2 py-3 align-middle text-[12px] whitespace-nowrap",
+                      "px-2 py-3 align-middle text-[13px] whitespace-nowrap",
                       index === 0 &&
                         "sticky left-0 z-10 bg-white pl-5 shadow-[1px_0_0_#E5EAF1] transition-colors group-hover:bg-[#F8FAFD] sm:pl-6",
                       index === row.getVisibleCells().length - 1 && "pr-5 sm:pr-6",
@@ -337,33 +337,33 @@ export function BusinessOwnerTable({
                 <OwnerIdentity owner={owner} onOpen={onOpenOwner} />
                 <StatusBadge status={owner.latestStatus} />
               </div>
-              <p className="mt-2 pl-[42px] text-[12px] font-medium text-subtle">
+              <p className="mt-2 pl-[42px] text-[13px] font-medium text-subtle">
                 {owner.businessName}
               </p>
-              <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-2.5 text-[12px] sm:grid-cols-2">
+              <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-2.5 text-[13px] sm:grid-cols-2">
                 <div>
-                  <dt className="text-[11px] text-subtle">Phone</dt>
+                  <dt className="text-[12px] text-subtle">Phone</dt>
                   <dd className="tabular mt-0.5 text-ink">{owner.phone}</dd>
                 </div>
                 <div className="min-w-0">
-                  <dt className="text-[11px] text-subtle">Email</dt>
+                  <dt className="text-[12px] text-subtle">Email</dt>
                   <dd className="mt-0.5 truncate text-ink" title={owner.email}>
                     {owner.email}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-subtle">Location</dt>
+                  <dt className="text-[12px] text-subtle">Location</dt>
                   <dd className="mt-0.5 text-ink">{owner.location}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-subtle">Last interaction</dt>
+                  <dt className="text-[12px] text-subtle">Last interaction</dt>
                   <dd className="tabular mt-0.5 text-ink">
                     {owner.lastInteractionAt ? formatDateTime(owner.lastInteractionAt) : "—"}
                   </dd>
                 </div>
               </dl>
               <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3.5">
-                <span className="pt-1.5 text-[11.5px] text-subtle">
+                <span className="pt-1.5 text-[12.5px] text-subtle">
                   <span className="tabular font-semibold text-ink">
                     {owner.conversationCount}
                   </span>{" "}
@@ -375,7 +375,7 @@ export function BusinessOwnerTable({
                   size="sm"
                   onClick={() => onOpenOwner(owner.id)}
                   aria-label={`View conversations for ${owner.name}`}
-                  className="h-8 gap-1.5 border-line bg-white px-2.5 text-[11.5px] font-medium text-ink hover:bg-accent hover:text-[#2563EB]"
+                  className="h-8 gap-1.5 border-line bg-white px-2.5 text-[12.5px] font-medium text-ink hover:bg-accent hover:text-[#2563EB]"
                 >
                   <MessageSquare aria-hidden className="size-3.5" />
                   View conversations

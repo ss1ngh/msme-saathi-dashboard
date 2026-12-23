@@ -44,11 +44,11 @@ export function PartnerPerformanceChart({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
         <h2
           id="partner-performance-heading"
-          className="text-[16px] font-bold tracking-[-0.02em] text-ink"
+          className="text-[17px] font-bold tracking-[-0.02em] text-ink"
         >
           Partner performance
         </h2>
-        <span className="tabular inline-flex h-7 shrink-0 items-center rounded-lg bg-[#F1F5F9] px-2.5 text-[11px] font-semibold text-[#2563EB]">
+        <span className="tabular inline-flex h-7 shrink-0 items-center rounded-lg bg-[#F1F5F9] px-2.5 text-[13px] font-semibold text-[#2563EB]">
           {formatNumber(total)} onboarded
         </span>
         <CardRangeToggle
@@ -71,14 +71,14 @@ export function PartnerPerformanceChart({
             role="img"
             aria-label={`Bar chart of consenting MSMEs by partner. ${summary}.`}
             className={cn(
-              "mt-4 h-[300px] w-full transition-opacity duration-150",
+              "mt-4 h-[320px] w-full transition-opacity duration-150",
               isLoading && "opacity-50",
             )}
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}
-                margin={{ top: 24, right: 2, left: -16, bottom: 0 }}
+                margin={{ top: 28, right: 8, left: -8, bottom: 0 }}
                 barCategoryGap="30%"
               >
                 <CartesianGrid vertical={false} stroke="#E2E8F0" />
@@ -86,16 +86,20 @@ export function PartnerPerformanceChart({
                   dataKey="name"
                   tickLine={false}
                   axisLine={false}
-                  tickMargin={10}
-                  interval="preserveStartEnd"
-                  tick={{ fill: "#64748B", fontSize: 11.5 }}
+                  tickMargin={12}
+                  interval={data.length > 6 ? "preserveStartEnd" : 0}
+                  tick={{ fill: "#64748B", fontSize: 12 }}
+                  tickFormatter={(value) => {
+                    const label = String(value);
+                    return label.length > 14 ? `${label.slice(0, 13)}…` : label;
+                  }}
                 />
                 <YAxis
                   allowDecimals={false}
                   tickLine={false}
                   axisLine={false}
                   width={44}
-                  tick={{ fill: "#64748B", fontSize: 10.5 }}
+                  tick={{ fill: "#64748B", fontSize: 11.5 }}
                   tickFormatter={(value) => formatNumber(Number(value))}
                 />
                 <Tooltip
@@ -104,8 +108,8 @@ export function PartnerPerformanceChart({
                     borderRadius: 12,
                     border: "1px solid #E2E8F0",
                     boxShadow: "0 16px 30px -20px rgba(0, 0, 0, 0.1)",
-                    padding: "9px 11px",
-                    fontSize: 12,
+                    padding: "10px 12px",
+                    fontSize: 13,
                     background: "#FFFFFF",
                   }}
                   labelStyle={{ color: "#020817", fontWeight: 600, marginBottom: 2 }}
@@ -136,7 +140,7 @@ export function PartnerPerformanceChart({
                     position="top"
                     offset={7}
                     fill="#2563EB"
-                    fontSize={11.5}
+                    fontSize={12.5}
                     fontWeight={600}
                     formatter={(value) => formatNumber(Number(value))}
                   />

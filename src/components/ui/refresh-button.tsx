@@ -24,7 +24,7 @@ export function RefreshButton({
       onClick={onClick}
       disabled={disabled || isRefreshing}
       className={cn(
-        "h-9 border-line bg-white px-3.5 text-[12.5px] font-medium text-ink hover:bg-muted",
+        "h-9 border-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-muted",
         className,
       )}
     >

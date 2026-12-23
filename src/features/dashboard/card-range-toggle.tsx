@@ -26,7 +26,7 @@ export function CardRangeToggle({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "h-7 rounded-md px-2 text-[11px] font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+              "h-7 rounded-md px-2 text-[13px] font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
               active
                 ? "bg-white font-semibold text-[#2563eb] shadow-sm"
                 : "text-subtle hover:text-ink",

@@ -57,7 +57,7 @@ function ChartTooltip({
   const row = active ? payload?.[0]?.payload : undefined;
   if (!row) return null;
   return (
-    <div className="rounded-lg border border-line bg-white px-3 py-2 text-[11.5px] shadow-[0_12px_32px_-12px_rgba(11,31,70,0.25)]">
+    <div className="rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] shadow-[0_12px_32px_-12px_rgba(11,31,70,0.25)]">
       <p className="font-semibold text-ink">{row.label}</p>
       <p className="mt-1 text-subtle">
         Credits: <span className="tabular font-medium text-ink">{formatPaiseString(row.creditsPaise)}</span>
@@ -81,7 +81,7 @@ export function MonthlyCashflowChart({ points }: { points: MonthlyPoint[] }) {
 
   if (rows.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-[#D4DEEA] bg-white/60 px-4 py-8 text-center text-[12.5px] text-subtle">
+      <p className="rounded-xl border border-dashed border-[#D4DEEA] bg-white/60 px-4 py-8 text-center text-[13px] text-subtle">
         No verified monthly bank data yet. Upload and verify at least 6 bank statement
         months to see the credits and debits chart.
       </p>
@@ -97,20 +97,20 @@ export function MonthlyCashflowChart({ points }: { points: MonthlyPoint[] }) {
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6ECF5" />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={{ fontSize: 12, fill: "#64748b" }}
                 axisLine={{ stroke: "#E2E8F0" }}
                 tickLine={false}
               />
               <YAxis
                 tickFormatter={(value: number) => compactIndian(value)}
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={{ fontSize: 12, fill: "#64748b" }}
                 axisLine={false}
                 tickLine={false}
                 width={64}
               />
               <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(37, 99, 235, 0.05)" }} />
               <Legend
-                wrapperStyle={{ fontSize: 11.5, paddingTop: 8 }}
+                wrapperStyle={{ fontSize: 12.5, paddingTop: 8 }}
                 formatter={(value: string) => (value === "credits" ? "Credits" : "Debits")}
               />
               <Bar dataKey="credits" name="credits" fill="#2563eb" radius={[4, 4, 0, 0]} maxBarSize={28} />
@@ -119,7 +119,7 @@ export function MonthlyCashflowChart({ points }: { points: MonthlyPoint[] }) {
           </ResponsiveContainer>
         </div>
       ) : (
-        <p className="rounded-xl border border-dashed border-[#D4DEEA] bg-white/60 px-4 py-6 text-center text-[12.5px] text-subtle">
+        <p className="rounded-xl border border-dashed border-[#D4DEEA] bg-white/60 px-4 py-6 text-center text-[13px] text-subtle">
           Verified months exist, but credits/debits figures are missing. Confirm them in
           the counsellor review form below.
         </p>

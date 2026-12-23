@@ -6,6 +6,7 @@ import { AgentTag } from "@/components/ui/agent-tag";
 import { ErrorState } from "@/components/ui/error-state";
 import { LinkButton } from "@/components/ui/action";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { ChatTranscript } from "@/features/history/chat-transcript";
 import { UserDocuments } from "@/features/history/user-documents";
 import { CounsellorReply } from "@/features/history/counsellor-reply";
@@ -42,7 +43,7 @@ export default async function ConversationPage({
       <div className="space-y-6 pt-3 sm:pt-4 lg:pt-6">
         <Link
           href="/history"
-          className="inline-flex items-center gap-1.5 rounded-sm text-[12.5px] font-medium text-subtle transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="inline-flex items-center gap-1.5 rounded-sm text-[13px] font-medium text-subtle transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <ArrowLeft aria-hidden className="size-3.5" />
           Back to conversations
@@ -67,10 +68,11 @@ export default async function ConversationPage({
 
   return (
     <div className="space-y-5 pt-3 sm:pt-4 lg:pt-6">
+      <AutoRefresh />
       <div>
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1.5 rounded-sm text-[12.5px] font-medium text-subtle transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="inline-flex items-center gap-1.5 rounded-sm text-[13px] font-medium text-subtle transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <ArrowLeft aria-hidden className="size-3.5" />
           Back to conversations
@@ -95,7 +97,7 @@ export default async function ConversationPage({
               {conversation.title}
             </h1>
 
-            <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[12px] text-subtle">
+            <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[13px] text-subtle">
               <CalendarDays aria-hidden className="size-3.5 shrink-0" />
               Conversation date:{" "}
               <span className="tabular font-medium text-ink">
@@ -107,23 +109,23 @@ export default async function ConversationPage({
           <div className="flex shrink-0 items-start gap-3 rounded-lg border border-line bg-[#F8FAFC] p-4 xl:w-[318px]">
             <span
               aria-hidden
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-[#EAF1FF] text-[11.5px] font-semibold text-navy-700"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-[#EAF1FF] text-[12.5px] font-semibold text-navy-700"
             >
               {initials(owner.name)}
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-medium text-subtle">Business owner</p>
+              <p className="text-[12px] font-medium text-subtle">Business owner</p>
               <p className="mt-1 text-[14px] leading-snug font-semibold text-ink">
                 {owner.name}
               </p>
-              <p className="mt-0.5 text-[12.5px] leading-snug font-medium text-navy-700">
+              <p className="mt-0.5 text-[13px] leading-snug font-medium text-navy-700">
                 {owner.businessName}
               </p>
-              <p className="mt-2 flex items-start gap-1.5 text-[11.5px] leading-snug text-subtle">
+              <p className="mt-2 flex items-start gap-1.5 text-[12.5px] leading-snug text-subtle">
                 <MapPin aria-hidden className="mt-0.5 size-3.5 shrink-0" />
                 {owner.location}
               </p>
-              <p className="mt-1 flex items-center gap-1.5 text-[11.5px] text-subtle">
+              <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-subtle">
                 <Phone aria-hidden className="size-3.5 shrink-0" />
                 <span className="tabular">{owner.phone}</span>
               </p>
@@ -144,7 +146,7 @@ export default async function ConversationPage({
           >
             Conversation transcript
           </h2>
-          <span className="tabular inline-flex h-6 shrink-0 items-center rounded-md bg-muted px-2 text-[11px] font-medium text-subtle">
+          <span className="tabular inline-flex h-6 shrink-0 items-center rounded-md bg-muted px-2 text-[12px] font-medium text-subtle">
             {messages.length} {messages.length === 1 ? "message" : "messages"}
           </span>
         </div>

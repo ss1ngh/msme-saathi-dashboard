@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const NAV_CLASS =
-  "h-8 rounded-lg border border-line bg-white px-2.5 text-[11.5px] font-medium text-ink hover:bg-muted";
+  "h-8 rounded-lg border border-line bg-white px-2.5 text-[12.5px] font-medium text-ink hover:bg-muted";
 
 function PageControl({
   href,
@@ -21,7 +21,7 @@ function PageControl({
     return (
       <span
         aria-disabled="true"
-        className="pointer-events-none inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 text-[11.5px] font-medium text-subtle opacity-50"
+        className="pointer-events-none inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 text-[12.5px] font-medium text-subtle opacity-50"
       >
         {children}
       </span>
@@ -73,7 +73,7 @@ export function PageNav({
         Previous
       </PageControl>
       <span
-        className="tabular px-1 text-[12px] whitespace-nowrap text-subtle"
+        className="tabular px-1 text-[13px] whitespace-nowrap text-subtle"
         aria-live="polite"
       >
         Page {page} of {totalPages}

@@ -12,7 +12,7 @@ const VARIANTS = {
 
 type Variant = keyof typeof VARIANTS;
 
-const BASE = "h-9 px-3.5 text-[12.5px] font-medium focus-visible:ring-2";
+const BASE = "h-9 px-3.5 text-[13px] font-medium focus-visible:ring-2";
 
 export function LinkButton({
   href,

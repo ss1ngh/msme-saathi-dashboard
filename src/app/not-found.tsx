@@ -10,7 +10,7 @@ export default function NotFound() {
       >
         <FileQuestion className="size-6" strokeWidth={1.8} />
       </span>
-      <p className="mt-5 text-[11.5px] font-medium text-subtle">Page not found</p>
+      <p className="mt-5 text-[12.5px] font-medium text-subtle">Page not found</p>
       <h1 className="mt-1.5 font-display text-[28px] leading-tight font-medium tracking-[-0.02em] text-navy sm:text-[32px]">
         We couldn&apos;t find that record
       </h1>

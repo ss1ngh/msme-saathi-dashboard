@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -45,6 +46,27 @@ const NAV_ITEMS: NavItem[] = [
   },
   { href: "/history", label: "Interaction History", icon: MessagesSquare, exact: false },
 ];
+
+const NOTICE_KEY = "msme-financial-notice-dismissed";
+const NOTICE_EVENT = "msme-financial-notice-change";
+let memoryNoticeDismissed = false;
+
+function subscribeNotice(callback: () => void): () => void {
+  window.addEventListener("storage", callback);
+  window.addEventListener(NOTICE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(NOTICE_EVENT, callback);
+  };
+}
+
+function readNoticeDismissed(): boolean {
+  try {
+    return window.localStorage.getItem(NOTICE_KEY) === "1";
+  } catch {
+    return memoryNoticeDismissed;
+  }
+}
 
 const DATA_STATE_COPY: Record<
   Exclude<DataConnectionState, "demo">,
@@ -108,6 +130,21 @@ function SidebarInner({
   const pathname = usePathname();
   const state = connectionState === "demo" ? null : DATA_STATE_COPY[connectionState];
   const isFinancial = pathname === "/financial" || pathname.startsWith("/financial/");
+  const noticeDismissed = useSyncExternalStore(
+    subscribeNotice,
+    readNoticeDismissed,
+    () => true,
+  );
+
+  function dismissNotice() {
+    memoryNoticeDismissed = true;
+    try {
+      window.localStorage.setItem(NOTICE_KEY, "1");
+    } catch {
+      // Storage may be unavailable; dismissal still applies for this view.
+    }
+    window.dispatchEvent(new Event(NOTICE_EVENT));
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -132,7 +169,7 @@ function SidebarInner({
               <span className="truncate text-[18px] leading-tight font-bold tracking-[-0.025em] text-ink">
                 MSME Saathi
               </span>
-              <span className="mt-0.5 truncate text-[11px] leading-tight font-medium text-subtle">
+              <span className="mt-0.5 truncate text-[12px] leading-tight font-medium text-subtle">
                 Programme Dashboard
               </span>
             </span>
@@ -217,7 +254,7 @@ function SidebarInner({
                             onClick={onNavigate}
                             aria-current={childActive ? "page" : undefined}
                             className={cn(
-                              "flex h-9 items-center gap-2 rounded-lg px-2.5 text-[12.5px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                              "flex h-9 items-center gap-2 rounded-lg px-2.5 text-[13px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                               childActive
                                 ? "bg-[#EFF6FF] font-semibold text-[#2563eb]"
                                 : "text-subtle hover:bg-secondary hover:text-ink",
@@ -245,11 +282,11 @@ function SidebarInner({
       </nav>
 
       <div className="px-4 pb-5">
-        {isFinancial ? (
+        {isFinancial && !noticeDismissed ? (
           <div
             className={cn(
-              "mb-3 border border-[#D3DCF3] bg-[#F7F9FE]",
-              collapsed ? "flex justify-center rounded-xl p-2.5" : "rounded-xl p-3",
+              "relative mb-3 border border-[#D3DCF3] bg-[#F7F9FE]",
+              collapsed ? "flex justify-center rounded-xl p-2.5" : "rounded-xl p-3 pr-8",
             )}
             title={
               collapsed
@@ -257,6 +294,15 @@ function SidebarInner({
                 : undefined
             }
           >
+            <button
+              type="button"
+              onClick={dismissNotice}
+              aria-label="Dismiss guidance notice"
+              title="Dismiss guidance notice"
+              className="absolute top-1.5 right-1.5 grid size-5 place-items-center rounded-md text-subtle transition-colors outline-none hover:bg-white hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              <X aria-hidden className="size-3" strokeWidth={2} />
+            </button>
             <div className={cn("flex gap-2", collapsed && "items-center")}>
               <ShieldAlert
                 aria-hidden
@@ -269,7 +315,7 @@ function SidebarInner({
                   loan, says “safe to fund”, or asks for an OTP, PIN or password.
                 </span>
               ) : (
-                <p className="min-w-0 text-[10.5px] leading-[1.55] text-subtle">
+                <p className="min-w-0 text-[12px] leading-[1.55] text-subtle">
                   <span className="block font-semibold text-ink">
                     Guidance, not a lending decision.
                   </span>
@@ -290,16 +336,16 @@ function SidebarInner({
           >
             <span
               aria-hidden
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-[#2563eb] text-[11px] font-bold text-white"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-[#2563eb] text-[12px] font-bold text-white"
             >
               PA
             </span>
             {!collapsed && (
               <div className="min-w-0 leading-tight">
-                <p className="truncate text-[12.5px] font-semibold text-ink">
+                <p className="truncate text-[13px] font-semibold text-ink">
                   Programme Administrator
                 </p>
-                <p className="mt-1 truncate text-[11px] text-subtle">SIDBI review</p>
+                <p className="mt-1 truncate text-[12px] text-subtle">SIDBI review</p>
               </div>
             )}
           </div>
@@ -325,7 +371,7 @@ function SidebarInner({
               {collapsed ? (
                 <span className="sr-only">{state.label}</span>
               ) : (
-                <p className="min-w-0 truncate text-[11px] text-subtle">
+                <p className="min-w-0 truncate text-[12px] text-subtle">
                   <span className="font-medium text-ink">{state.label}</span> · {state.helper}
                 </p>
               )}

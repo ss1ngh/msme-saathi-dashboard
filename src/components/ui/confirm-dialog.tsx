@@ -44,7 +44,7 @@ export function ConfirmDialog({
               variant="outline"
               disabled={busy}
               onClick={() => onOpenChange(false)}
-              className="h-9 border-line bg-white px-4 text-[12.5px] font-semibold text-ink hover:bg-muted"
+              className="h-9 border-line bg-white px-4 text-[13px] font-semibold text-ink hover:bg-muted"
             >
               {cancelLabel}
             </Button>
@@ -52,7 +52,7 @@ export function ConfirmDialog({
               type="button"
               disabled={busy}
               onClick={() => void onConfirm()}
-              className="h-9 bg-[#C53030] px-4 text-[12.5px] font-semibold text-white hover:bg-[#9B2626]"
+              className="h-9 bg-[#C53030] px-4 text-[13px] font-semibold text-white hover:bg-[#9B2626]"
             >
               {busy ? busyLabel : confirmLabel}
             </Button>

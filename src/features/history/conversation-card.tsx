@@ -24,7 +24,7 @@ export function ConversationCard({ conversation }: { conversation: Conversation 
         />
       </h3>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] text-subtle">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px] text-subtle">
         <span className="inline-flex items-center gap-1.5">
           <CalendarDays aria-hidden className="size-3.5" />
           <span className="tabular">{formatDateTime(conversation.startedAt)}</span>
@@ -36,7 +36,7 @@ export function ConversationCard({ conversation }: { conversation: Conversation 
       </div>
 
       <p
-        className="mt-2 text-[11px] text-subtle"
+        className="mt-2 text-[12px] text-subtle"
         title={formatDateTime(conversation.lastMessageAt)}
       >
         Last activity {formatRelative(conversation.lastMessageAt)}

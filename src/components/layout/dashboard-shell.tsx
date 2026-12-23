@@ -63,7 +63,7 @@ export function DashboardShell({
         >
           {children}
         </main>
-        <footer className="mx-auto flex w-full max-w-[1440px] flex-col gap-1 px-4 pb-6 text-[11px] text-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <footer className="mx-auto flex w-full max-w-[1440px] flex-col gap-1 px-4 pb-6 text-[12px] text-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <span>MSME Saathi · SIDBI programme dashboard</span>
           <span>Password protected</span>
         </footer>

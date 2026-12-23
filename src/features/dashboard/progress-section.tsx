@@ -35,7 +35,7 @@ export function ProgressSection({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
         <h2
           id="programme-progress-heading"
-          className="text-[16px] font-bold tracking-[-0.02em] text-ink"
+          className="text-[17px] font-bold tracking-[-0.02em] text-ink"
         >
           Programme progress
         </h2>
@@ -48,21 +48,21 @@ export function ProgressSection({
 
       <ol
         className={cn(
-          "mt-5 space-y-[18px] transition-opacity duration-150",
+          "mt-5 space-y-5 transition-opacity duration-150",
           isLoading && "opacity-50",
         )}
       >
         {items.map((item, index) => (
           <li key={item.key}>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <span className="text-[12.5px] font-medium text-ink">{item.label}</span>
-              <span className="tabular shrink-0 text-[11.5px] text-subtle">
+              <span className="min-w-0 text-[13.5px] font-medium text-ink">{item.label}</span>
+              <span className="tabular shrink-0 text-[13px] whitespace-nowrap text-subtle">
                 <span className="font-semibold text-ink">
                   {formatActual(item.current, item.unit)}
                 </span>{" "}
                 / {formatTarget(item.target, item.unit)}
-                <span className="ml-2 inline-block w-10 text-right font-semibold text-[#2563EB]">
-                  {formatPercent(item.percent)}
+                <span className="ml-2 inline-block min-w-[3.5rem] text-right font-semibold text-[#2563EB]">
+                  {formatPercent(item.percent, Number.isInteger(item.percent) ? 0 : 1)}
                 </span>
               </span>
             </div>
@@ -73,7 +73,7 @@ export function ProgressSection({
               aria-valuemax={100}
               aria-valuenow={Math.round(Math.min(100, Math.max(0, item.barPercent)))}
               aria-valuetext={`${formatPercent(item.percent)} of target (${formatActual(item.current, item.unit)} of ${formatTarget(item.target, item.unit)})`}
-              className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#EEF3EF]"
+              className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#EEF3EF]"
             >
               <div
                 className={

@@ -1,9 +1,11 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import {
   BadgeCheck,
   BookOpenCheck,
   ExternalLink,
-  Info,
   Landmark,
   ListChecks,
   MessageCircleQuestion,
@@ -12,7 +14,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatDate } from "@/lib/format";
 import type { AdvisoryItem, AdvisoryResponse } from "@/types/financial";
 
 const CATEGORY_ORDER = [
@@ -55,6 +56,11 @@ const CATEGORY_META: Record<string, { label: string; icon: LucideIcon; hint: str
     icon: MessageCircleQuestion,
     hint: "Open questions to understand the business.",
   },
+  other: {
+    label: "Other",
+    icon: Tag,
+    hint: "Additional guidance.",
+  },
 };
 
 const SECTOR_LABELS: Record<string, string> = {
@@ -81,6 +87,15 @@ export function AdvisoryView({
   const extraItems = visible.filter(
     (item) => !CATEGORY_ORDER.includes(item.category as (typeof CATEGORY_ORDER)[number]),
   );
+  const tabs: Array<{ category: string; items: AdvisoryItem[] }> = [
+    ...groups,
+    ...(extraItems.length > 0 ? [{ category: "other", items: extraItems }] : []),
+  ];
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    CATEGORY_ORDER[0],
+  );
+  const activeTab =
+    tabs.find((tab) => tab.category === selectedCategory) ?? tabs[0] ?? null;
   const stats = data.programme_stats;
 
   return (
@@ -92,12 +107,12 @@ export function AdvisoryView({
             role="group"
             aria-label="Sector filter"
           >
-            <span className="mr-1 text-[11px] font-semibold text-subtle">Guidance for</span>
+            <span className="mr-1 text-[13px] font-semibold text-subtle">Guidance for</span>
             <Link
               href="/financial/advisory"
               aria-current={sector === null ? "true" : undefined}
               className={cn(
-                "inline-flex h-7 items-center rounded-lg border px-2.5 text-[11.5px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                "inline-flex h-8 items-center rounded-lg border px-2.5 text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                 sector === null
                   ? "border-[#2563eb] bg-[#EFF6FF] text-[#2563eb]"
                   : "border-line bg-white text-subtle hover:bg-muted hover:text-ink",
@@ -111,7 +126,7 @@ export function AdvisoryView({
                 href={`/financial/advisory?sector=${encodeURIComponent(key)}`}
                 aria-current={sector === key ? "true" : undefined}
                 className={cn(
-                  "inline-flex h-7 items-center rounded-lg border px-2.5 text-[11.5px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                  "inline-flex h-8 items-center rounded-lg border px-2.5 text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                   sector === key
                     ? "border-[#2563eb] bg-[#EFF6FF] text-[#2563eb]"
                     : "border-line bg-white text-subtle hover:bg-muted hover:text-ink",
@@ -122,13 +137,8 @@ export function AdvisoryView({
             ))}
           </div>
 
-          {stats.suppressed ? (
-            <p className="flex items-center gap-1.5 text-[11.5px] leading-snug text-subtle">
-              <Info aria-hidden className="size-3.5 shrink-0" strokeWidth={1.9} />
-              Benchmarks hidden — n = {stats.n}, minimum {stats.minimum_n}.
-            </p>
-          ) : (
-            <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-subtle">
+          {!stats.suppressed ? (
+            <div className="flex flex-wrap items-center gap-1.5 text-[13px] text-subtle">
               <Tag aria-hidden className="size-3.5 shrink-0" strokeWidth={1.9} />
               <span className="font-medium text-ink">Portfolio n = {stats.n}</span>
               {Object.entries(stats.by_sector).map(([key, count]) => (
@@ -141,56 +151,95 @@ export function AdvisoryView({
                 </span>
               ))}
             </div>
-          )}
+          ) : null}
         </div>
       </section>
 
-      {groups.length === 0 && extraItems.length === 0 ? (
+      {!activeTab ? (
         <div className="card-surface rounded-2xl px-4 py-10 text-center">
-          <p className="text-[13px] font-semibold text-ink">
+          <p className="text-[13.5px] font-semibold text-ink">
             No advisory content for this filter yet
           </p>
-          <p className="mt-1 text-[12px] text-subtle">
+          <p className="mt-1 text-[13px] text-subtle">
             Switch to Universal to see the guidance that applies to every MSME.
           </p>
         </div>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[210px_minmax(0,1fr)] lg:items-start">
+        <div className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">
           <nav aria-label="Advisory sections" className="min-w-0">
             <div className="scrollbar-slim flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
-              {groups.map(({ category, items }) => {
+              {tabs.map(({ category, items }) => {
                 const meta = CATEGORY_META[category];
+                const isActive = category === activeTab.category;
                 return (
-                  <a
+                  <button
                     key={category}
-                    href={`#advisory-${category}`}
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[11.5px] font-medium text-subtle transition-colors hover:border-[#C3D3EA] hover:text-ink"
+                    type="button"
+                    onClick={() => setSelectedCategory(category)}
+                    aria-pressed={isActive}
+                    className={cn(
+                      "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                      isActive
+                        ? "border-[#2563eb] bg-[#EFF6FF] text-[#2563eb]"
+                        : "border-line bg-white text-subtle hover:border-[#C3D3EA] hover:text-ink",
+                    )}
                   >
                     {meta.label}
-                    <span className="tabular text-[10.5px] text-subtle">{items.length}</span>
-                  </a>
+                    <span
+                      className={cn(
+                        "tabular rounded px-1 text-[13px]",
+                        isActive ? "bg-white/70 text-[#2563eb]" : "text-subtle",
+                      )}
+                    >
+                      {items.length}
+                    </span>
+                  </button>
                 );
               })}
             </div>
 
             <div className="sticky top-6 hidden lg:block">
-              <p className="px-2.5 text-[11px] font-semibold text-subtle">On this page</p>
+              <p className="px-2.5 text-[13px] font-semibold text-subtle">On this page</p>
               <ul className="mt-2 space-y-0.5 border-l border-line">
-                {groups.map(({ category, items }) => {
+                {tabs.map(({ category, items }) => {
                   const meta = CATEGORY_META[category];
                   const Icon = meta.icon;
+                  const isActive = category === activeTab.category;
                   return (
                     <li key={category}>
-                      <a
-                        href={`#advisory-${category}`}
-                        className="-ml-px flex items-center justify-between gap-2 rounded-r-lg border-l-2 border-transparent px-2.5 py-2 text-[12px] font-medium text-subtle transition-colors hover:border-[#93b4e8] hover:bg-[#F8FAFC] hover:text-ink"
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCategory(category)}
+                        aria-current={isActive ? "true" : undefined}
+                        className={cn(
+                          "-ml-px flex w-full items-center justify-between gap-2 rounded-r-lg border-l-2 px-2.5 py-2 text-left text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                          isActive
+                            ? "border-[#2563eb] bg-[#EFF6FF] text-[#2563eb]"
+                            : "border-transparent text-subtle hover:border-[#93b4e8] hover:bg-[#F8FAFC] hover:text-ink",
+                        )}
                       >
                         <span className="flex min-w-0 items-center gap-2">
-                          <Icon aria-hidden className="size-3.5 shrink-0" strokeWidth={1.9} />
+                          <Icon
+                            aria-hidden
+                            className={cn(
+                              "size-4 shrink-0",
+                              isActive ? "text-[#2563eb]" : "text-subtle",
+                            )}
+                            strokeWidth={1.9}
+                          />
                           <span className="truncate">{meta.label}</span>
                         </span>
-                        <span className="tabular text-[11px] text-subtle">{items.length}</span>
-                      </a>
+                        <span
+                          className={cn(
+                            "tabular rounded px-1.5 py-0.5 text-[13px]",
+                            isActive
+                              ? "bg-white/70 font-semibold text-[#2563eb]"
+                              : "text-subtle",
+                          )}
+                        >
+                          {items.length}
+                        </span>
+                      </button>
                     </li>
                   );
                 })}
@@ -198,61 +247,47 @@ export function AdvisoryView({
             </div>
           </nav>
 
-          <div className="min-w-0 space-y-6">
-            {groups.map(({ category, items }) => {
-              const meta = CATEGORY_META[category];
+          <div className="min-w-0">
+            {(() => {
+              const meta = CATEGORY_META[activeTab.category];
               const Icon = meta.icon;
               return (
                 <section
-                  key={category}
-                  id={`advisory-${category}`}
-                  aria-labelledby={`advisory-${category}-heading`}
+                  key={activeTab.category}
+                  aria-labelledby={`advisory-${activeTab.category}-heading`}
                   className="scroll-mt-6"
                 >
                   <div className="mb-2.5 flex items-start gap-2.5">
                     <span
                       aria-hidden
-                      className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-[#EDF2F8] text-navy-700"
+                      className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-[#EDF2F8] text-navy-700"
                     >
-                      <Icon className="size-3.5" strokeWidth={1.9} />
+                      <Icon className="size-4" strokeWidth={1.9} />
                     </span>
                     <div className="min-w-0">
                       <h2
-                        id={`advisory-${category}-heading`}
-                        className="text-[14px] leading-tight font-semibold tracking-[-0.005em] text-navy"
+                        id={`advisory-${activeTab.category}-heading`}
+                        className="text-[15px] leading-tight font-semibold tracking-[-0.005em] text-navy"
                       >
                         {meta.label}
-                        <span className="ml-2 tabular text-[11.5px] font-normal text-subtle">
-                          {items.length}
+                        <span className="ml-2 tabular text-[13px] font-normal text-subtle">
+                          {activeTab.items.length}
                         </span>
                       </h2>
-                      <p className="mt-0.5 text-[11.5px] text-subtle">{meta.hint}</p>
+                      <p className="mt-0.5 text-[13px] text-subtle">{meta.hint}</p>
                     </div>
                   </div>
 
                   <div className="card-surface overflow-hidden rounded-2xl">
                     <ul className="divide-y divide-line">
-                      {items.map((item) => (
+                      {activeTab.items.map((item) => (
                         <AdvisoryRow key={item.id} item={item} />
                       ))}
                     </ul>
                   </div>
                 </section>
               );
-            })}
-
-            {extraItems.length > 0 ? (
-              <section className="scroll-mt-6">
-                <h2 className="mb-2.5 text-[14px] font-semibold text-navy">Other guidance</h2>
-                <div className="card-surface overflow-hidden rounded-2xl">
-                  <ul className="divide-y divide-line">
-                    {extraItems.map((item) => (
-                      <AdvisoryRow key={item.id} item={item} />
-                    ))}
-                  </ul>
-                </div>
-              </section>
-            ) : null}
+            })()}
           </div>
         </div>
       )}
@@ -264,20 +299,19 @@ function AdvisoryRow({ item }: { item: AdvisoryItem }) {
   return (
     <li className="px-4 py-4 transition-colors hover:bg-[#FBFCFE] sm:px-5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <h3 className="min-w-0 text-[13.5px] leading-snug font-semibold break-words text-ink">
+        <h3 className="min-w-0 text-[14px] leading-snug font-semibold break-words text-ink">
           {item.title}
         </h3>
         {item.sector ? (
-          <span className="inline-flex h-5 shrink-0 items-center rounded border border-line bg-[#F3F5F8] px-1.5 text-[10px] font-medium text-[#56657A] uppercase">
+          <span className="inline-flex h-5 shrink-0 items-center rounded border border-line bg-[#F3F5F8] px-1.5 text-[12px] font-medium text-[#56657A] uppercase">
             {SECTOR_LABELS[item.sector] ?? item.sector}
           </span>
         ) : null}
       </div>
-      <p className="mt-1.5 max-w-3xl text-[12.5px] leading-relaxed break-words whitespace-pre-line text-subtle">
+      <p className="mt-1.5 max-w-3xl text-[13.5px] leading-relaxed break-words whitespace-pre-line text-subtle">
         {item.body}
       </p>
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] text-subtle">
-        <span>Last verified {formatDate(item.last_verified)}</span>
+      <div className="mt-2.5 flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-[13px] text-subtle">
         <a
           href={item.source_url}
           target="_blank"
@@ -286,7 +320,7 @@ function AdvisoryRow({ item }: { item: AdvisoryItem }) {
           className="inline-flex items-center gap-1 rounded font-medium text-[#2563eb] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           Official source
-          <ExternalLink aria-hidden className="size-3" strokeWidth={2} />
+          <ExternalLink aria-hidden className="size-3.5" strokeWidth={2} />
         </a>
       </div>
     </li>

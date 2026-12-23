@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/page-header";
 import { ErrorState } from "@/components/ui/error-state";
 import { LinkButton } from "@/components/ui/action";
-import { FinancialTabs } from "@/features/financial/financial-tabs";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { RisksQueue, type RisksQuery } from "@/features/financial/risks-queue";
 import { getFinancialRisks } from "@/lib/financial-api";
 import { publicDataErrorMessage } from "@/lib/db/errors";
@@ -40,13 +40,7 @@ export default async function FinancialRisksPage({
     loadError = publicDataErrorMessage(error);
   }
 
-  const header = (
-    <PageHeader
-      title="Financial Advisory"
-      description="Credit-readiness signals from verified financial data. Bands are a counsellor triage aid — never an approval, rejection or ‘safe to fund’ claim."
-      actions={<FinancialTabs active="risks" />}
-    />
-  );
+  const header = <PageHeader title="Financial Advisory" />;
 
   if (loadError || !data) {
     return (
@@ -63,6 +57,7 @@ export default async function FinancialRisksPage({
 
   return (
     <div className="space-y-5">
+      <AutoRefresh />
       {header}
       <RisksQueue data={data} query={{ ...query, page: data.page }} />
     </div>

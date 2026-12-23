@@ -7,7 +7,7 @@ export function PageHeader({
   className,
 }: {
   title: string;
-  description: string;
+  description?: string;
   actions?: ReactNode;
   className?: string;
 }) {
@@ -21,9 +21,11 @@ export function PageHeader({
           <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
         ) : null}
       </div>
-      <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-subtle lg:mt-3">
-        {description}
-      </p>
+      {description ? (
+        <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-subtle lg:mt-3">
+          {description}
+        </p>
+      ) : null}
     </div>
   );
 }

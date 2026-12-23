@@ -29,11 +29,11 @@ export function SourceCitation({ source }: { source: SourceCitationType }) {
         <FileText className="size-3.5" strokeWidth={1.9} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[12px] leading-snug font-medium text-ink underline-offset-2 group-hover:underline">
+        <span className="block text-[13px] leading-snug font-medium text-ink underline-offset-2 group-hover:underline">
           {source.title}
         </span>
         {metaParts.length > 0 ? (
-          <span className="mt-0.5 block text-[11px] leading-snug text-subtle">
+          <span className="mt-0.5 block text-[12px] leading-snug text-subtle">
             {metaParts.join(" · ")}
           </span>
         ) : null}
@@ -67,7 +67,7 @@ export function SourceCitation({ source }: { source: SourceCitationType }) {
 export function SourceList({ sources }: { sources: SourceCitationType[] }) {
   return (
     <div className="mt-3.5 rounded-lg border border-[#DCE6F2] bg-[#F8FAFD] p-2">
-      <p className="flex items-center gap-1.5 px-1.5 pt-1 text-[10.5px] font-medium text-subtle">
+      <p className="flex items-center gap-1.5 px-1.5 pt-1 text-[12px] font-medium text-subtle">
         <Link2 aria-hidden className="size-3" />
         {sources.length === 1 ? "Source" : "Sources"}
       </p>

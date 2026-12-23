@@ -79,6 +79,17 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
   const monthly = metrics.monthly ?? [];
   const reasons = snapshot?.reasons ?? [];
   const checklist = metrics.documentChecklist ?? [];
+  const checklistItems =
+    checklist.length > 0
+      ? checklist
+      : [
+          { key: "kyc", label: "KYC (Aadhaar/PAN)", status: "missing" as const },
+          { key: "udyam", label: "Udyam registration", status: "missing" as const },
+          { key: "bank", label: "Bank statement", status: "missing" as const },
+          { key: "itr", label: "Income tax return", status: "missing" as const },
+          { key: "gstreturns", label: "GST returns (GSTR-1/3B)", status: "missing" as const },
+        ];
+  const docsPresent = checklistItems.filter((doc) => doc.status === "present").length;
   const extractionByDoc = new Map<string, DocumentExtraction>(
     data.extractions.map((e) => [e.document_id, e]),
   );
@@ -90,7 +101,7 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
       <div>
         <Link
           href="/financial/risks"
-          className="inline-flex items-center gap-1.5 rounded text-[12.5px] font-medium text-subtle outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="inline-flex items-center gap-1.5 rounded text-[13px] font-medium text-subtle outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <ArrowLeft aria-hidden className="size-3.5" />
           Back to risk queue
@@ -102,17 +113,18 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
           <h1 className="text-[27px] leading-[1.2] font-bold tracking-[-0.03em] text-ink sm:text-[30px]">
             {name}
           </h1>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-subtle">
-            <span className="font-mono">{data.session_id}</span>
-            {profile?.sector ? <span>· {profile.sector}</span> : null}
-            {profile?.district ? <span>· {profile.district}</span> : null}
-            {profile?.stage ? <span>· {profile.stage}</span> : null}
-          </p>
+          {profile?.sector || profile?.district || profile?.stage ? (
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-subtle">
+              {profile?.sector ? <span className="capitalize">{profile.sector}</span> : null}
+              {profile?.district ? <span>· {profile.district}</span> : null}
+              {profile?.stage ? <span>· {profile.stage}</span> : null}
+            </p>
+          ) : null}
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <div className="flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2">
             <div>
-              <p className="text-[10.5px] font-medium text-subtle">Self-declared loan goal</p>
+              <p className="text-[12px] font-medium text-subtle">Self-declared loan goal</p>
               <p className="text-[13px] font-semibold text-ink">
                 {formatWholeRupees(profile?.loan_goal_self_declared ?? profile?.goal)}
               </p>
@@ -139,18 +151,13 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
           >
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                <p className="text-[12px] font-semibold tracking-wide text-subtle uppercase">
                   Readiness band
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   <RiskBandBadge band={snapshot.band} size="lg" />
-                  {snapshot.score !== null ? (
-                    <span className="tabular inline-flex h-9 items-center rounded-lg border border-line bg-white px-3 text-[12.5px] font-medium text-ink">
-                      Readiness score {snapshot.score}/100
-                    </span>
-                  ) : null}
                   {snapshot.stale ? (
-                    <span className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#F2DAB0] bg-[#FEF5E7] px-3 text-[12px] font-medium text-[#91600F]">
+                    <span className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#F2DAB0] bg-[#FEF5E7] px-3 text-[13px] font-medium text-[#91600F]">
                       <Clock3 aria-hidden className="size-3.5" />
                       Stale snapshot · computed {formatRelative(snapshot.computed_at)}
                     </span>
@@ -163,8 +170,8 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
                   value={`${snapshot.verified_bank_months}/6`}
                 />
                 <MetricPill
-                  label="Document completeness"
-                  value={`${snapshot.document_completeness_pct}%`}
+                  label="Documents"
+                  value={`${docsPresent}/${checklistItems.length}`}
                 />
                 <MetricPill
                   label="Needs review"
@@ -175,17 +182,15 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
               </div>
             </div>
             <div className="mt-4 rounded-xl border border-line bg-[#F8FAFC] p-3.5">
-              <p className="text-[11px] font-semibold tracking-wide text-subtle uppercase">
+              <p className="text-[12px] font-semibold tracking-wide text-subtle uppercase">
                 Top reason
               </p>
               <p className="mt-1 text-[13px] leading-relaxed font-medium text-ink">
                 {snapshot.top_reason ?? "No reason recorded."}
               </p>
-              <p className="mt-2 text-[11.5px] leading-relaxed text-subtle">
+              <p className="mt-2 text-[13px] leading-relaxed text-subtle">
                 Computed {formatDateTime(snapshot.computed_at)} · rules{" "}
-                {snapshot.config_version} / {snapshot.formula_version}. This band is a
-                counsellor triage signal, not a lender decision — MSME Saathi never approves
-                or rejects a loan or says an applicant is “safe to fund”.
+                {snapshot.config_version} / {snapshot.formula_version}
               </p>
             </div>
           </section>
@@ -198,11 +203,11 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
                 className="text-[15px] font-semibold tracking-[-0.005em] text-navy"
               >
                 Flags and reasons
-                <span className="ml-2 text-[12px] font-normal text-subtle">{reasons.length}</span>
+                <span className="ml-2 text-[13px] font-normal text-subtle">{reasons.length}</span>
               </h2>
             </div>
             {reasons.length === 0 ? (
-              <p className="card-surface rounded-2xl px-4 py-5 text-[12.5px] text-subtle">
+              <p className="card-surface rounded-2xl px-4 py-5 text-[13px] text-subtle">
                 No High or Medium flags were found in the verified data. Check the document
                 checklist and confirm the figures before preparing the lender pack.
               </p>
@@ -227,9 +232,8 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
                 >
                   Monthly credits and debits
                 </h2>
-                <p className="mt-1 text-[12px] text-subtle">
-                  Latest verified bank months only. Exact amounts are shown in the table
-                  below; missing values are “—” and never treated as zero.
+                <p className="mt-1 text-[13px] text-subtle">
+                  Latest verified bank months. Missing values are shown as “—”.
                 </p>
               </div>
               {metrics.totals ? (
@@ -263,7 +267,7 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
                         <p className="text-[13px] font-semibold text-ink">
                           {monthLabel(point.periodStart)}
                         </p>
-                        <span className="font-mono text-[10.5px] break-all text-subtle">
+                        <span className="font-mono text-[12px] break-all text-subtle">
                           {point.sourceDocumentId ?? "—"}
                         </span>
                       </div>
@@ -287,25 +291,25 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
               <Table containerClassName="mt-4 rounded-xl border border-line">
                 <TableHeader>
                   <TableRow className="bg-[#F8FAFC] hover:bg-[#F8FAFC]">
-                    <TableHead className="h-9 px-3 text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                    <TableHead className="h-9 px-3 text-[12px] font-semibold tracking-wide text-subtle uppercase">
                       Month
                     </TableHead>
-                    <TableHead className="h-9 px-3 text-right text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                    <TableHead className="h-9 px-3 text-right text-[12px] font-semibold tracking-wide text-subtle uppercase">
                       Credits
                     </TableHead>
-                    <TableHead className="h-9 px-3 text-right text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                    <TableHead className="h-9 px-3 text-right text-[12px] font-semibold tracking-wide text-subtle uppercase">
                       Debits
                     </TableHead>
-                    <TableHead className="h-9 px-3 text-right text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                    <TableHead className="h-9 px-3 text-right text-[12px] font-semibold tracking-wide text-subtle uppercase">
                       Operating credits
                     </TableHead>
-                    <TableHead className="h-9 px-3 text-right text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                    <TableHead className="h-9 px-3 text-right text-[12px] font-semibold tracking-wide text-subtle uppercase">
                       EMI
                     </TableHead>
-                    <TableHead className="h-9 px-3 text-right text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                    <TableHead className="h-9 px-3 text-right text-[12px] font-semibold tracking-wide text-subtle uppercase">
                       Bounces
                     </TableHead>
-                    <TableHead className="h-9 px-3 text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                    <TableHead className="h-9 px-3 text-[12px] font-semibold tracking-wide text-subtle uppercase">
                       Source document
                     </TableHead>
                   </TableRow>
@@ -313,25 +317,25 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
                 <TableBody>
                   {monthly.map((point) => (
                     <TableRow key={point.month}>
-                      <TableCell className="px-3 py-2.5 text-[12.5px] font-medium text-ink">
+                      <TableCell className="px-3 py-2.5 text-[13px] font-medium text-ink">
                         {monthLabel(point.periodStart)}
                       </TableCell>
-                      <TableCell className="tabular px-3 py-2.5 text-right text-[12.5px] text-ink">
+                      <TableCell className="tabular px-3 py-2.5 text-right text-[13px] text-ink">
                         {formatPaiseString(point.creditsPaise)}
                       </TableCell>
-                      <TableCell className="tabular px-3 py-2.5 text-right text-[12.5px] text-ink">
+                      <TableCell className="tabular px-3 py-2.5 text-right text-[13px] text-ink">
                         {formatPaiseString(point.debitsPaise)}
                       </TableCell>
-                      <TableCell className="tabular px-3 py-2.5 text-right text-[12.5px] text-ink">
+                      <TableCell className="tabular px-3 py-2.5 text-right text-[13px] text-ink">
                         {formatPaiseString(point.operatingCreditsPaise)}
                       </TableCell>
-                      <TableCell className="tabular px-3 py-2.5 text-right text-[12.5px] text-ink">
+                      <TableCell className="tabular px-3 py-2.5 text-right text-[13px] text-ink">
                         {formatPaiseString(point.emiPaise)}
                       </TableCell>
-                      <TableCell className="tabular px-3 py-2.5 text-right text-[12.5px] text-ink">
+                      <TableCell className="tabular px-3 py-2.5 text-right text-[13px] text-ink">
                         {point.inwardBounces ?? "—"}
                       </TableCell>
-                      <TableCell className="px-3 py-2.5 font-mono text-[11px] text-subtle">
+                      <TableCell className="px-3 py-2.5 font-mono text-[12px] text-subtle">
                         {point.sourceDocumentId ?? "—"}
                       </TableCell>
                     </TableRow>
@@ -354,32 +358,23 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
               >
                 Document checklist
               </h2>
-              <p className="mt-1 text-[12px] text-subtle">
-                Only recognised documents count; template placeholders are excluded.
+              <p className="mt-1 text-[13px] text-subtle">
+                {docsPresent}/{checklistItems.length} recognised documents on file.
               </p>
               <ul className="mt-4 space-y-2">
-                {(checklist.length > 0
-                  ? checklist
-                  : [
-                      { key: "kyc", label: "KYC (Aadhaar/PAN)", status: "missing" as const },
-                      { key: "udyam", label: "Udyam registration", status: "missing" as const },
-                      { key: "bank", label: "Bank statement", status: "missing" as const },
-                      { key: "itr", label: "Income tax return", status: "missing" as const },
-                      { key: "gstreturns", label: "GST returns (GSTR-1/3B)", status: "missing" as const },
-                    ]
-                ).map((doc) => (
+                {checklistItems.map((doc) => (
                   <li
                     key={doc.key}
                     className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2.5"
                   >
-                    <span className="text-[12.5px] font-medium text-ink">{doc.label}</span>
+                    <span className="text-[13px] font-medium text-ink">{doc.label}</span>
                     {doc.status === "present" ? (
-                      <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-[#C5E7D6] bg-[#EDF8F2] px-2 text-[11px] font-medium text-[#0F7A50]">
+                      <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-[#C5E7D6] bg-[#EDF8F2] px-2 text-[12px] font-medium text-[#0F7A50]">
                         <CheckCircle2 aria-hidden className="size-3" strokeWidth={2.1} />
                         Present
                       </span>
                     ) : (
-                      <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-[#F2DAB0] bg-[#FEF5E7] px-2 text-[11px] font-medium text-[#91600F]">
+                      <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-[#F2DAB0] bg-[#FEF5E7] px-2 text-[12px] font-medium text-[#91600F]">
                         <Circle aria-hidden className="size-3" strokeWidth={2.1} />
                         Missing
                       </span>
@@ -389,11 +384,11 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
               </ul>
 
               <div className="mt-5 border-t border-line pt-4">
-                <h3 className="text-[12.5px] font-semibold text-ink">
+                <h3 className="text-[13px] font-semibold text-ink">
                   Uploaded documents & extraction
                 </h3>
                 {data.documents.length === 0 ? (
-                  <p className="mt-2 text-[12px] text-subtle">No documents uploaded yet.</p>
+                  <p className="mt-2 text-[13px] text-subtle">No documents uploaded yet.</p>
                 ) : (
                   <ul className="mt-2.5 space-y-2">
                     {data.documents.map((doc) => {
@@ -407,18 +402,18 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
                           className="rounded-xl border border-line px-3 py-2.5"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink">
+                            <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink">
                               <FileText aria-hidden className="size-3.5 text-subtle" />
                               {doc.type}
-                              <span className="font-mono text-[10.5px] font-normal text-subtle">
+                              <span className="font-mono text-[12px] font-normal text-subtle">
                                 {doc.id}
                               </span>
                             </span>
                             <span
                               className={
                                 needsReview
-                                  ? "inline-flex h-6 items-center gap-1.5 rounded-md border border-[#F2DAB0] bg-[#FEF5E7] px-2 text-[11px] font-medium text-[#91600F]"
-                                  : "inline-flex h-6 items-center gap-1.5 rounded-md border border-[#C5E7D6] bg-[#EDF8F2] px-2 text-[11px] font-medium text-[#0F7A50]"
+                                  ? "inline-flex h-6 items-center gap-1.5 rounded-md border border-[#F2DAB0] bg-[#FEF5E7] px-2 text-[12px] font-medium text-[#91600F]"
+                                  : "inline-flex h-6 items-center gap-1.5 rounded-md border border-[#C5E7D6] bg-[#EDF8F2] px-2 text-[12px] font-medium text-[#0F7A50]"
                               }
                             >
                               {needsReview ? (
@@ -430,7 +425,7 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
                             </span>
                           </div>
                           {extraction ? (
-                            <p className="mt-1.5 text-[11.5px] leading-relaxed text-subtle">
+                            <p className="mt-1.5 text-[12.5px] leading-relaxed text-subtle">
                               Extraction:{" "}
                               <span className="font-medium text-ink">{extraction.status}</span>
                               {extraction.failure_reason
@@ -467,19 +462,16 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
                   >
                     Bank periods & counsellor review
                   </h2>
-                  <p className="mt-1 text-[12px] text-subtle">
+                  <p className="mt-1 text-[13px] text-subtle">
                     Only <strong className="font-medium text-ink">verified</strong> months
-                    feed the risk band. Needs-review months stay out of scoring until
-                    corrected.
+                    are scored.
                   </p>
                 </div>
               </div>
 
               {bankPeriods.length === 0 ? (
-                <p className="mt-4 rounded-xl border border-dashed border-[#D4DEEA] bg-white/60 px-4 py-6 text-center text-[12.5px] text-subtle">
-                  No bank periods extracted yet. Upload a digital bank statement PDF or a
-                  clear photo in the mobile app; extraction runs on upload and stores
-                  only monthly aggregates.
+                <p className="mt-4 rounded-xl border border-dashed border-[#D4DEEA] bg-white/60 px-4 py-6 text-center text-[13px] text-subtle">
+                  No bank periods extracted yet. Upload bank statements in the mobile app.
                 </p>
               ) : (
                 <ul className="mt-4 space-y-3">
@@ -490,24 +482,24 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
                           <span className="text-[13px] font-semibold text-ink">
                             {periodRange(period)}
                           </span>
-                          <span className="min-w-0 font-mono text-[10.5px] break-all text-subtle">
+                          <span className="min-w-0 font-mono text-[12px] break-all text-subtle">
                             {period.document_id ?? "manual"}
                           </span>
                         </div>
                         {period.status === "verified" ? (
-                          <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-[#C5E7D6] bg-[#EDF8F2] px-2 text-[11px] font-medium text-[#0F7A50]">
+                          <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-[#C5E7D6] bg-[#EDF8F2] px-2 text-[12px] font-medium text-[#0F7A50]">
                             <CheckCircle2 aria-hidden className="size-3" strokeWidth={2.1} />
                             Verified
                           </span>
                         ) : (
-                          <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-[#F2DAB0] bg-[#FEF5E7] px-2 text-[11px] font-medium text-[#91600F]">
+                          <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-[#F2DAB0] bg-[#FEF5E7] px-2 text-[12px] font-medium text-[#91600F]">
                             <CircleAlert aria-hidden className="size-3" strokeWidth={2.1} />
                             Needs review
                           </span>
                         )}
                       </div>
 
-                      <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11.5px] sm:grid-cols-4">
+                      <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12.5px] sm:grid-cols-4">
                         <Fact label="Opening" value={formatPaiseString(period.opening_paise)} />
                         <Fact label="Credits" value={formatPaiseString(period.total_credits_paise)} />
                         <Fact label="Debits" value={formatPaiseString(period.total_debits_paise)} />
@@ -529,7 +521,7 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
                       </dl>
 
                       {period.review_note ? (
-                        <p className="mt-2.5 rounded-lg bg-[#F8FAFC] px-2.5 py-2 text-[11.5px] leading-relaxed text-subtle">
+                        <p className="mt-2.5 rounded-lg bg-[#F8FAFC] px-2.5 py-2 text-[12.5px] leading-relaxed text-subtle">
                           <span className="font-medium text-ink">Review note:</span>{" "}
                           {period.review_note}
                           {period.reviewed_by ? ` — ${period.reviewed_by}` : ""}
@@ -539,10 +531,9 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
 
                       {period.status !== "verified" ? (
                         <div className="mt-3 border-t border-line pt-3">
-                          <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-subtle">
+                          <p className="flex items-center gap-1.5 text-[13px] font-medium text-subtle">
                             <Info aria-hidden className="size-3.5" />
-                            Correct the figures against the statement and save. The balance
-                            check below uses exact BigInt arithmetic.
+                            Correct figures against the statement and save.
                           </p>
                           <PeriodReviewForm period={period} />
                         </div>
@@ -554,7 +545,7 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
 
               {otherPeriods.length > 0 ? (
                 <div className="mt-5 border-t border-line pt-4">
-                  <h3 className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
+                  <h3 className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
                     <ListTree aria-hidden className="size-3.5 text-subtle" />
                     Other extracted periods
                   </h3>
@@ -562,7 +553,7 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
                     {otherPeriods.map((period) => (
                       <li
                         key={period.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line px-2.5 py-2 text-[11.5px]"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line px-2.5 py-2 text-[12.5px]"
                       >
                         <span className="font-medium text-ink">
                           {period.kind} · {monthLabel(period.period_start)}
@@ -573,10 +564,8 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
                   </ul>
                 </div>
               ) : (
-                <p className="mt-4 rounded-lg bg-[#F8FAFC] px-3 py-2 text-[11.5px] leading-relaxed text-subtle">
-                  GST returns and financial-statement periods are accepted by the schema
-                  but are not used in the band yet; the score keeps the GST component at 0
-                  rather than inventing a value.
+                <p className="mt-4 rounded-lg bg-[#F8FAFC] px-3 py-2 text-[13px] leading-relaxed text-subtle">
+                  GST and financial-statement periods are not used in the band yet.
                 </p>
               )}
             </section>
@@ -604,7 +593,7 @@ function MetricPill({
           : "rounded-xl border border-line bg-white px-3 py-2"
       }
     >
-      <p className="text-[10.5px] font-medium text-subtle">{label}</p>
+      <p className="text-[12px] font-medium text-subtle">{label}</p>
       <p className="tabular mt-0.5 text-[14px] font-semibold text-ink">{value}</p>
     </div>
   );
@@ -613,7 +602,7 @@ function MetricPill({
 function Chip({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
     <div className="rounded-xl border border-line bg-white px-3 py-2" title={hint}>
-      <p className="text-[10.5px] font-medium text-subtle">{label}</p>
+      <p className="text-[12px] font-medium text-subtle">{label}</p>
       <p className="tabular mt-0.5 text-[13px] font-semibold text-ink">{value}</p>
     </div>
   );
@@ -622,8 +611,8 @@ function Chip({ label, value, hint }: { label: string; value: string; hint: stri
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 border-b border-dashed border-line pb-1">
-      <dt className="text-[10.5px] text-subtle">{label}</dt>
-      <dd className="tabular mt-0.5 text-right text-[12px] font-medium break-words text-ink">
+      <dt className="text-[12px] text-subtle">{label}</dt>
+      <dd className="tabular mt-0.5 text-right text-[13px] font-medium break-words text-ink">
         {value}
       </dd>
     </div>
@@ -640,11 +629,11 @@ function ReasonCard({ reason }: { reason: RiskReason }) {
             {reason.title}
           </h3>
         </div>
-        <code className="rounded bg-[#F3F5F8] px-1.5 py-0.5 text-[10.5px] text-subtle">
+        <code className="rounded bg-[#F3F5F8] px-1.5 py-0.5 text-[12px] text-subtle">
           {reason.code}
         </code>
       </div>
-      <p className="mt-2 text-[12.5px] leading-relaxed text-subtle">{reason.detail}</p>
+      <p className="mt-2 text-[13px] leading-relaxed text-subtle">{reason.detail}</p>
       <dl className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         <ReasonFact label="Observed" value={reason.observed} />
         <ReasonFact label="Formula / threshold" value={reason.threshold} />
@@ -656,7 +645,7 @@ function ReasonCard({ reason }: { reason: RiskReason }) {
         />
       </dl>
       {reason.nextAction ? (
-        <p className="mt-3 flex items-start gap-1.5 rounded-lg bg-[#F8FAFC] px-3 py-2 text-[12px] leading-relaxed text-ink">
+        <p className="mt-3 flex items-start gap-1.5 rounded-lg bg-[#F8FAFC] px-3 py-2 text-[13px] leading-relaxed text-ink">
           <Info aria-hidden className="mt-0.5 size-3.5 shrink-0 text-subtle" />
           <span>
             <span className="font-medium text-subtle">Next step:</span> {reason.nextAction}
@@ -678,12 +667,12 @@ function ReasonFact({
 }) {
   return (
     <div className="rounded-lg border border-line bg-white px-2.5 py-2">
-      <dt className="text-[10.5px] font-medium text-subtle">{label}</dt>
+      <dt className="text-[12px] font-medium text-subtle">{label}</dt>
       <dd
         className={
           mono
-            ? "mt-0.5 font-mono text-[11px] break-all text-ink"
-            : "mt-0.5 text-[12px] font-medium break-words text-ink"
+            ? "mt-0.5 font-mono text-[12px] break-all text-ink"
+            : "mt-0.5 text-[13px] font-medium break-words text-ink"
         }
       >
         {value ?? "—"}

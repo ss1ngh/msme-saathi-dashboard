@@ -28,7 +28,7 @@ export function AgentTag({
   return (
     <span
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md border border-line bg-[#F8FAFC] px-2 text-[11px] font-medium whitespace-nowrap text-ink",
+        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md border border-line bg-[#F8FAFC] px-2 text-[12px] font-medium whitespace-nowrap text-ink",
         className,
       )}
     >

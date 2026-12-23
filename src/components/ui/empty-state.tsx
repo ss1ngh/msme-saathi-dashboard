@@ -29,7 +29,7 @@ export function EmptyState({
         <Icon className="size-[18px]" strokeWidth={1.8} />
       </span>
       <h3 className="mt-3.5 text-[14px] font-semibold text-ink">{title}</h3>
-      <p className="mt-1 max-w-md text-[12.5px] leading-relaxed text-subtle">{description}</p>
+      <p className="mt-1 max-w-md text-[13px] leading-relaxed text-subtle">{description}</p>
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
   );

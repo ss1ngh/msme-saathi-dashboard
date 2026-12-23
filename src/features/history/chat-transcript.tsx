@@ -20,7 +20,7 @@ export function ChatTranscript({
         {messages.length === 0 ? (
           <div className="flex min-h-[220px] flex-col items-center justify-center px-4 text-center">
             <p className="text-[13.5px] font-semibold text-ink">No messages recorded</p>
-            <p className="mt-1 max-w-sm text-[12.5px] leading-relaxed text-subtle">
+            <p className="mt-1 max-w-sm text-[13px] leading-relaxed text-subtle">
               This conversation exists, but its transcript has no stored messages.
             </p>
           </div>
@@ -39,7 +39,7 @@ export function ChatTranscript({
           className="mt-0.5 size-4 shrink-0 text-navy-700"
           strokeWidth={1.9}
         />
-        <p className="text-[12px] leading-relaxed text-subtle">
+        <p className="text-[13px] leading-relaxed text-subtle">
           This is a historical conversation. Messages are displayed for reference only.
         </p>
       </div>

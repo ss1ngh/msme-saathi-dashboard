@@ -112,7 +112,7 @@ export function MetricCard({
           >
             <Icon aria-hidden className="size-[15px]" strokeWidth={2} />
           </span>
-          <h3 className="text-[11.5px] leading-[1.35] font-semibold tracking-[0.01em] text-ink/75">
+          <h3 className="text-[13px] leading-[1.35] font-semibold tracking-[0.005em] text-ink/80">
             {metric.label}
           </h3>
         </div>
@@ -137,16 +137,16 @@ export function MetricCard({
       </div>
 
       <div className="relative mt-4 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-0.5">
-        <p className="tabular text-[32px] leading-none font-bold tracking-[-0.035em] text-ink">
+        <p className="tabular text-[34px] leading-none font-bold tracking-[-0.035em] text-ink">
           {formatMetricValue(metric.value, metric.unit)}
         </p>
         {metric.key === "timeToActionReduction" && (
-          <span className="text-[11px] font-semibold text-ink/65">reduction</span>
+          <span className="text-[13px] font-semibold text-ink/65">reduction</span>
         )}
       </div>
 
       <div className="relative mt-auto pt-5">
-        <div className="mb-2 flex items-baseline justify-between gap-3 text-[11px] text-ink/65">
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px] text-ink/65">
           {metric.secondary ? (
             <span>
               <span className="tabular font-semibold text-ink">
@@ -167,11 +167,19 @@ export function MetricCard({
           )}
           {metric.secondary ? (
             <span className="tabular shrink-0 font-semibold text-ink">
-              {formatPercent(metric.progressPercent ?? 0)} handled
+              {formatPercent(
+                metric.progressPercent ?? 0,
+                Number.isInteger(metric.progressPercent ?? 0) ? 0 : 1,
+              )}{" "}
+              handled
             </span>
           ) : hasTarget ? (
             <span className="tabular shrink-0 font-semibold text-ink">
-              {formatPercent(metric.progressPercent as number)} of target
+              {formatPercent(
+                metric.progressPercent as number,
+                Number.isInteger(metric.progressPercent as number) ? 0 : 1,
+              )}{" "}
+              of target
             </span>
           ) : null}
         </div>
@@ -185,7 +193,7 @@ export function MetricCard({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(barPercent)}
-          className="h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]"
+          className="h-2 w-full overflow-hidden rounded-full bg-[#E2E8F0]"
         >
           <div
             className={cn(

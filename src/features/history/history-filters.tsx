@@ -27,7 +27,7 @@ const STATUS_OPTIONS = [
 ];
 
 const DATE_INPUT_CLASS =
-  "h-9 w-full rounded-lg border-line bg-white px-2.5 text-[12px] font-medium text-ink shadow-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 md:text-[12px]";
+  "h-9 w-full rounded-lg border-line bg-white px-2.5 text-[13px] font-medium text-ink shadow-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 md:text-[13px]";
 
 export function HistoryFilters({
   state,
@@ -67,7 +67,7 @@ export function HistoryFilters({
           <div>
             <label
               htmlFor="history-from"
-              className="mb-1.5 block text-[11.5px] font-medium text-subtle"
+              className="mb-1.5 block text-[12.5px] font-medium text-subtle"
             >
               From date
             </label>
@@ -90,7 +90,7 @@ export function HistoryFilters({
           <div>
             <label
               htmlFor="history-to"
-              className="mb-1.5 block text-[11.5px] font-medium text-subtle"
+              className="mb-1.5 block text-[12.5px] font-medium text-subtle"
             >
               To date
             </label>
@@ -118,7 +118,7 @@ export function HistoryFilters({
         variant="ghost"
         onClick={onReset}
         disabled={!canReset}
-        className="h-9 w-fit px-3 text-[12px] font-medium text-subtle hover:bg-muted hover:text-ink disabled:opacity-40"
+        className="h-9 w-fit px-3 text-[13px] font-medium text-subtle hover:bg-muted hover:text-ink disabled:opacity-40"
       >
         <RotateCcw aria-hidden className="size-3.5" />
         Reset filters

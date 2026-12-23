@@ -60,7 +60,7 @@ function OwnerName({
     >
       <span
         aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-full bg-[#eff6ff] text-[10px] font-bold text-[#2563eb]"
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-[#eff6ff] text-[11.5px] font-bold text-[#2563eb]"
       >
         {initials(name)}
       </span>
@@ -88,7 +88,7 @@ function OwnersTable({ items }: { items: MetricDetailOwner[] }) {
             <TableHead
               key={label}
               scope="col"
-              className={`h-10 px-3 text-[11.5px] font-medium whitespace-nowrap text-subtle ${
+              className={`h-10 px-3 text-[12.5px] font-medium whitespace-nowrap text-subtle ${
                 index === 0 ? "pl-5 sm:pl-6" : ""
               } ${index === OWNER_COLUMNS.length - 1 ? "pr-5 sm:pr-6" : ""}`}
             >
@@ -106,16 +106,16 @@ function OwnersTable({ items }: { items: MetricDetailOwner[] }) {
             <TableCell className="px-3 py-3.5 pl-5 align-top whitespace-nowrap sm:pl-6">
               <OwnerName id={owner.id} name={owner.name} />
             </TableCell>
-            <TableCell className="px-3 py-3.5 align-top text-[12.5px] font-medium whitespace-nowrap text-ink">
+            <TableCell className="px-3 py-3.5 align-top text-[13px] font-medium whitespace-nowrap text-ink">
               {owner.businessName}
             </TableCell>
-            <TableCell className="px-3 py-3.5 align-top text-[12px] text-subtle">
+            <TableCell className="px-3 py-3.5 align-top text-[13px] text-subtle">
               {owner.industry || "—"}
             </TableCell>
-            <TableCell className="px-3 py-3.5 align-top text-[12px] whitespace-nowrap text-subtle">
+            <TableCell className="px-3 py-3.5 align-top text-[13px] whitespace-nowrap text-subtle">
               {owner.location}
             </TableCell>
-            <TableCell className="px-3 py-3.5 align-top text-[12px]">
+            <TableCell className="px-3 py-3.5 align-top text-[13px]">
               <span className="flex flex-col gap-0.5 whitespace-nowrap">
                 <a
                   href={`mailto:${owner.email}`}
@@ -131,13 +131,13 @@ function OwnersTable({ items }: { items: MetricDetailOwner[] }) {
                 </a>
               </span>
             </TableCell>
-            <TableCell className="px-3 py-3.5 align-top text-[12px] whitespace-nowrap text-subtle">
+            <TableCell className="px-3 py-3.5 align-top text-[13px] whitespace-nowrap text-subtle">
               {owner.partnerName}
             </TableCell>
-            <TableCell className="px-3 py-3.5 pr-5 align-top text-[12px] whitespace-nowrap sm:pr-6">
+            <TableCell className="px-3 py-3.5 pr-5 align-top text-[13px] whitespace-nowrap sm:pr-6">
               <span className="flex flex-col gap-0.5">
                 <span className="font-medium text-ink">{owner.reference}</span>
-                <span className="tabular text-[11px] text-subtle">
+                <span className="tabular text-[12px] text-subtle">
                   {owner.referenceAt ? formatDate(owner.referenceAt) : "—"}
                 </span>
               </span>
@@ -163,7 +163,7 @@ function ActivitiesTable({ items }: { items: MetricDetailActivity[] }) {
             <TableHead
               key={label}
               scope="col"
-              className={`h-10 px-3 text-[11.5px] font-medium whitespace-nowrap text-subtle ${
+              className={`h-10 px-3 text-[12.5px] font-medium whitespace-nowrap text-subtle ${
                 index === 0 ? "pl-5 sm:pl-6" : ""
               } ${index === columns.length - 1 ? "pr-5 text-right sm:pr-6" : ""}`}
             >
@@ -186,13 +186,13 @@ function ActivitiesTable({ items }: { items: MetricDetailActivity[] }) {
                 unread={item.unread}
               />
             </TableCell>
-            <TableCell className="px-3 py-3.5 align-top text-[12.5px] font-medium whitespace-nowrap text-ink">
+            <TableCell className="px-3 py-3.5 align-top text-[13px] font-medium whitespace-nowrap text-ink">
               {item.businessName}
             </TableCell>
-            <TableCell className="px-3 py-3.5 align-top text-[12px] whitespace-nowrap text-subtle">
+            <TableCell className="px-3 py-3.5 align-top text-[13px] whitespace-nowrap text-subtle">
               {item.ownerLocation}
             </TableCell>
-            <TableCell className="px-3 py-3.5 align-top text-[12.5px] font-medium text-ink">
+            <TableCell className="px-3 py-3.5 align-top text-[13px] font-medium text-ink">
               {item.targetHref ? (
                 <Link
                   href={item.targetHref}
@@ -212,15 +212,15 @@ function ActivitiesTable({ items }: { items: MetricDetailActivity[] }) {
                 />
               ) : null}
             </TableCell>
-            <TableCell className="px-3 py-3.5 align-top text-[12px] whitespace-nowrap text-subtle">
+            <TableCell className="px-3 py-3.5 align-top text-[13px] whitespace-nowrap text-subtle">
               {item.module}
             </TableCell>
             <TableCell className="px-3 py-3.5 align-top">
               <StatusBadge status={item.status} />
             </TableCell>
-            <TableCell className="tabular px-3 py-3.5 align-top text-[12px] leading-snug whitespace-nowrap text-subtle">
+            <TableCell className="tabular px-3 py-3.5 align-top text-[13px] leading-snug whitespace-nowrap text-subtle">
               <span className="block text-ink">{formatDate(item.createdAt)}</span>
-              <span className="mt-0.5 block text-[11px]">{formatTime(item.createdAt)}</span>
+              <span className="mt-0.5 block text-[12px]">{formatTime(item.createdAt)}</span>
             </TableCell>
             <TableCell className="px-3 py-3.5 pr-5 align-top whitespace-nowrap sm:pr-6">
               <VersionCell
@@ -279,7 +279,7 @@ export function MetricDetailTable({
               : "Records matching this metric"}
           </h2>
           {detail.kind === "activities" ? (
-            <p className="mt-0.5 text-[11.5px] text-subtle">
+            <p className="mt-0.5 text-[12.5px] text-subtle">
               Recorded activity, newest first. Contact details are available from each
               owner&apos;s history.
             </p>
@@ -302,8 +302,8 @@ export function MetricDetailTable({
                   aria-current={sort === value ? "true" : undefined}
                   className={
                     sort === value
-                      ? "inline-flex h-6 items-center rounded-md bg-[#2563EB] px-2 text-[11px] font-semibold text-white"
-                      : "inline-flex h-6 items-center rounded-md px-2 text-[11px] font-medium text-subtle hover:text-ink"
+                      ? "inline-flex h-6 items-center rounded-md bg-[#2563EB] px-2 text-[12px] font-semibold text-white"
+                      : "inline-flex h-6 items-center rounded-md px-2 text-[12px] font-medium text-subtle hover:text-ink"
                   }
                 >
                   {label}
@@ -311,7 +311,7 @@ export function MetricDetailTable({
               ))}
             </div>
           ) : null}
-          <span className="tabular inline-flex h-7 shrink-0 items-center rounded-lg bg-[#f1f5f9] px-2.5 text-[11px] font-semibold text-[#2563eb]">
+          <span className="tabular inline-flex h-7 shrink-0 items-center rounded-lg bg-[#f1f5f9] px-2.5 text-[12px] font-semibold text-[#2563eb]">
             {detail.total} {noun}
           </span>
         </div>
@@ -335,7 +335,7 @@ export function MetricDetailTable({
           )}
 
           <div className="flex flex-col gap-3 border-t border-line px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <p className="text-[12px] text-subtle">
+            <p className="text-[13px] text-subtle">
               Showing{" "}
               <span className="tabular font-medium text-ink">
                 {from}–{to}

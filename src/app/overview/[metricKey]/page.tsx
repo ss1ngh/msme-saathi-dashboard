@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { ErrorState } from "@/components/ui/error-state";
 import { LinkButton } from "@/components/ui/action";
 import { PageHeader } from "@/components/ui/page-header";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { MetricDetailTable } from "@/features/dashboard/metric-detail-table";
 import {
   overviewQueryString,
@@ -99,7 +100,7 @@ export default async function MetricDetailPage({
           actions={
             <Link
               href={backHref}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-[12.5px] font-semibold text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-[13px] font-semibold text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <ArrowLeft aria-hidden className="size-3.5" />
               Back to overview
@@ -140,13 +141,14 @@ export default async function MetricDetailPage({
 
   return (
     <div className="space-y-5">
+      <AutoRefresh />
       <PageHeader
         title={METRIC_LABELS[metricKey]}
         description={METRIC_DETAIL_DESCRIPTIONS[metricKey]}
         actions={
           <Link
             href={backHref}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-[12.5px] font-semibold text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-[13px] font-semibold text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <ArrowLeft aria-hidden className="size-3.5" />
             Back to overview
@@ -154,7 +156,7 @@ export default async function MetricDetailPage({
         }
       />
 
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[12px] text-subtle">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[13px] text-subtle">
         {metric ? (
           <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f1f5f9] px-3 font-semibold text-[#2563eb]">
             <span className="tabular">

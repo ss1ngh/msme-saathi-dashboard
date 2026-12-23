@@ -17,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatDateTime, formatRelative } from "@/lib/format";
+import { formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { formatWholeRupees } from "@/lib/money";
 import { RiskBandBadge, SelfDeclaredBadge } from "@/features/financial/risk-badges";
@@ -47,6 +47,13 @@ function risksHref(query: Partial<RisksQuery>): string {
   return search ? `/financial/risks?${search}` : "/financial/risks";
 }
 
+function completeness(item: RisksResponse["items"][number]): string {
+  const total = item.document_completeness_total ?? 5;
+  const count =
+    item.document_completeness_count ?? Math.round((item.document_completeness_pct / 100) * total);
+  return `${count}/${total}`;
+}
+
 export function RisksQueue({
   data,
   query,
@@ -66,13 +73,8 @@ export function RisksQueue({
             >
               Portfolio readiness
             </h2>
-            <p className="mt-0.5 text-[12px] text-subtle">
-              Latest computed snapshot per MSME profile · {data.summary.total_sessions}{" "}
-              {data.summary.total_sessions === 1 ? "MSME" : "MSMEs"} · generated{" "}
-              {formatDateTime(data.generated_at)}
-            </p>
           </div>
-          <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[11.5px] text-subtle">
+          <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[12.5px] text-subtle">
             <FileWarning aria-hidden className="size-3.5" />
             {data.summary.needs_review_documents} document
             {data.summary.needs_review_documents === 1 ? "" : "s"} needing review
@@ -100,7 +102,7 @@ export function RisksQueue({
                     {count}
                   </span>
                 </div>
-                <p className="mt-2.5 text-[11.5px] leading-snug text-subtle">
+                <p className="mt-2.5 text-[12.5px] leading-snug text-subtle">
                   {BAND_DESCRIPTIONS[band]}
                 </p>
               </Link>
@@ -117,7 +119,7 @@ export function RisksQueue({
           <div className="min-w-[200px] flex-1">
             <label
               htmlFor="risk-search"
-              className="mb-1.5 block text-[11px] font-medium text-subtle"
+              className="mb-1.5 block text-[12px] font-medium text-subtle"
             >
               Search
             </label>
@@ -132,20 +134,20 @@ export function RisksQueue({
                 type="search"
                 defaultValue={query.q}
                 maxLength={120}
-                placeholder="MSME name, session ID or district"
-                className="h-9 w-full rounded-lg border border-line bg-white pr-3 pl-8 text-[12.5px] text-ink outline-none placeholder:text-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
+                placeholder="MSME name or district"
+                className="h-9 w-full rounded-lg border border-line bg-white pr-3 pl-8 text-[13px] text-ink outline-none placeholder:text-subtle focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
               />
             </div>
           </div>
           <div>
-            <label htmlFor="risk-band" className="mb-1.5 block text-[11px] font-medium text-subtle">
+            <label htmlFor="risk-band" className="mb-1.5 block text-[12px] font-medium text-subtle">
               Band
             </label>
             <select
               id="risk-band"
               name="band"
               defaultValue={query.band}
-              className="h-9 rounded-lg border border-line bg-white px-2.5 text-[12.5px] font-medium text-ink outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
+              className="h-9 rounded-lg border border-line bg-white px-2.5 text-[13px] font-medium text-ink outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
             >
               <option value="">All bands</option>
               {RISK_BANDS.map((band) => (
@@ -156,14 +158,14 @@ export function RisksQueue({
             </select>
           </div>
           <div>
-            <label htmlFor="risk-sector" className="mb-1.5 block text-[11px] font-medium text-subtle">
+            <label htmlFor="risk-sector" className="mb-1.5 block text-[12px] font-medium text-subtle">
               Sector
             </label>
             <select
               id="risk-sector"
               name="sector"
               defaultValue={query.sector}
-              className="h-9 rounded-lg border border-line bg-white px-2.5 text-[12.5px] font-medium text-ink outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
+              className="h-9 rounded-lg border border-line bg-white px-2.5 text-[13px] font-medium text-ink outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
             >
               <option value="">All sectors</option>
               {data.filters.sectors.map((sector) => (
@@ -175,7 +177,7 @@ export function RisksQueue({
           </div>
           <button
             type="submit"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563eb] px-3.5 text-[12.5px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/40"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563eb] px-3.5 text-[13px] font-medium text-white transition-colors outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             <Filter aria-hidden className="size-3.5" />
             Apply
@@ -183,7 +185,7 @@ export function RisksQueue({
           {hasFilters ? (
             <Link
               href="/financial/risks"
-              className="inline-flex h-9 items-center rounded-lg border border-line bg-white px-3 text-[12.5px] font-medium text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40"
+              className="inline-flex h-9 items-center rounded-lg border border-line bg-white px-3 text-[13px] font-medium text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               Clear
             </Link>
@@ -202,7 +204,7 @@ export function RisksQueue({
           >
             MSME review queue
           </h2>
-          <p role="status" aria-live="polite" className="tabular text-[12px] font-medium text-subtle">
+          <p role="status" aria-live="polite" className="tabular text-[13px] font-medium text-subtle">
             {data.total} {data.total === 1 ? "MSME" : "MSMEs"}
             {hasFilters ? " match these filters" : ""}
           </p>
@@ -218,7 +220,7 @@ export function RisksQueue({
                 action={
                   <Link
                     href="/financial/risks"
-                    className="inline-flex h-9 items-center rounded-lg bg-[#2563eb] px-3.5 text-[12.5px] font-medium text-white hover:bg-navy-700"
+                    className="inline-flex h-9 items-center rounded-lg bg-[#2563eb] px-3.5 text-[13px] font-medium text-white hover:bg-navy-700"
                   >
                     Clear filters
                   </Link>
@@ -238,58 +240,49 @@ export function RisksQueue({
               {data.items.map((item) => (
                 <li key={item.session_id}>
                   <article className="flex h-full flex-col rounded-xl border border-line bg-white p-4">
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <Link
                           href={`/financial/risks/${encodeURIComponent(item.session_id)}`}
-                          className="rounded text-[13.5px] leading-snug font-semibold break-words text-ink outline-none hover:text-[#2563eb] hover:underline focus-visible:ring-2 focus-visible:ring-ring/40"
+                          className="rounded text-[14px] leading-snug font-semibold break-words text-ink outline-none hover:text-[#2563eb] hover:underline focus-visible:ring-2 focus-visible:ring-ring/40"
                         >
                           {item.name}
                         </Link>
-                        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-subtle">
-                          <span className="font-mono break-all">{item.session_id}</span>
-                          {item.district ? <span>· {item.district}</span> : null}
+                        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-subtle">
+                          {item.district ? <span>{item.district}</span> : null}
+                          {item.district && item.sector ? <span aria-hidden>·</span> : null}
+                          <span className="capitalize">{item.sector ?? "—"}</span>
                         </p>
                       </div>
                       <RiskBandBadge band={item.band} />
                     </div>
 
-                    {item.score !== null ? (
-                      <p className="tabular mt-1.5 text-[10.5px] text-subtle">
-                        Readiness score {item.score}/100 · {item.sector ?? "—"}
-                      </p>
-                    ) : (
-                      <p className="mt-1.5 text-[10.5px] text-subtle capitalize">
-                        {item.sector ?? "—"}
-                      </p>
-                    )}
-
-                    <p className="mt-3 text-[12px] leading-relaxed break-words text-subtle">
+                    <p className="mt-3 text-[13px] leading-relaxed break-words text-subtle">
                       {item.top_reason}
                     </p>
 
-                    <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-line pt-3 text-[11.5px]">
+                    <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-line pt-3 text-[12.5px]">
                       <div>
-                        <dt className="text-[10.5px] text-subtle">Completeness</dt>
+                        <dt className="text-[12px] text-subtle">Completeness</dt>
                         <dd className="tabular mt-0.5 font-medium text-ink">
-                          {item.document_completeness_pct}% docs
+                          {completeness(item)} docs
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10.5px] text-subtle">Verified bank months</dt>
+                        <dt className="text-[12px] text-subtle">Verified bank months</dt>
                         <dd className="tabular mt-0.5 font-medium text-ink">
                           {item.verified_bank_months}/6
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10.5px] text-subtle">Self-declared loan goal</dt>
+                        <dt className="text-[12px] text-subtle">Self-declared loan goal</dt>
                         <dd className="mt-0.5 flex flex-wrap items-center gap-1.5 font-medium text-ink">
                           {formatWholeRupees(item.loan_goal_self_declared)}
                           {item.loan_goal_self_declared ? <SelfDeclaredBadge /> : null}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10.5px] text-subtle">Needs review</dt>
+                        <dt className="text-[12px] text-subtle">Needs review</dt>
                         <dd className="mt-0.5 font-medium text-ink">
                           {item.needs_review_count > 0 ? (
                             <span className="inline-flex items-center gap-1 text-[#91600F]">
@@ -305,7 +298,7 @@ export function RisksQueue({
                     </dl>
 
                     {item.stale && item.snapshot_computed_at ? (
-                      <p className="mt-3 inline-flex items-center gap-1 self-start rounded border border-[#F2DAB0] bg-[#FEF5E7] px-1.5 py-0.5 text-[10.5px] font-medium text-[#91600F]">
+                      <p className="mt-3 inline-flex items-center gap-1 self-start rounded border border-[#F2DAB0] bg-[#FEF5E7] px-1.5 py-0.5 text-[12px] font-medium text-[#91600F]">
                         <Clock3 aria-hidden className="size-3" />
                         Stale snapshot · computed {formatRelative(item.snapshot_computed_at)}
                       </p>
@@ -314,7 +307,7 @@ export function RisksQueue({
                     <div className="mt-auto flex justify-end pt-4">
                       <Link
                         href={`/financial/risks/${encodeURIComponent(item.session_id)}`}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 text-[12px] font-medium text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 text-[13px] font-medium text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40"
                       >
                         Review
                         <ArrowRight aria-hidden className="size-3.5" />
@@ -328,78 +321,74 @@ export function RisksQueue({
           <Table containerClassName="border-t border-line">
             <TableHeader>
               <TableRow className="bg-[#F8FAFC] hover:bg-[#F8FAFC]">
-                <TableHead className="h-9 px-4 text-[11px] font-semibold tracking-wide text-subtle uppercase sm:pl-6">
+                <TableHead className="h-9 px-4 text-[12px] font-semibold tracking-wide text-subtle uppercase sm:pl-6">
                   MSME
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                <TableHead className="h-9 px-3 text-[12px] font-semibold tracking-wide text-subtle uppercase">
                   Sector
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                <TableHead className="h-9 px-3 text-[12px] font-semibold tracking-wide text-subtle uppercase">
                   Band
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                <TableHead className="h-9 px-3 text-[12px] font-semibold tracking-wide text-subtle uppercase">
                   Top reason
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                <TableHead className="h-9 px-3 text-[12px] font-semibold tracking-wide text-subtle uppercase">
                   Completeness
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                <TableHead className="h-9 px-3 text-[12px] font-semibold tracking-wide text-subtle uppercase">
                   Loan goal
                 </TableHead>
-                <TableHead className="h-9 px-4 text-right text-[11px] font-semibold tracking-wide text-subtle uppercase sm:pr-6">
+                <TableHead className="h-9 px-4 text-right text-[12px] font-semibold tracking-wide text-subtle uppercase sm:pr-6">
                   <span className="sr-only">Open</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.items.map((item) => (
-                <TableRow key={item.session_id} className="align-top">
+                <TableRow key={item.session_id} className="align-middle">
                   <TableCell className="px-4 py-3 whitespace-normal sm:pl-6">
                     <Link
                       href={`/financial/risks/${encodeURIComponent(item.session_id)}`}
-                      className="rounded text-[13px] font-semibold text-ink outline-none hover:text-[#2563eb] hover:underline focus-visible:ring-2 focus-visible:ring-ring/40"
+                      className="rounded text-[13.5px] font-semibold text-ink outline-none hover:text-[#2563eb] hover:underline focus-visible:ring-2 focus-visible:ring-ring/40"
                     >
                       {item.name}
                     </Link>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-subtle">
-                      <span className="font-mono">{item.session_id}</span>
-                      {item.district ? <span>· {item.district}</span> : null}
-                    </p>
+                    {item.district ? (
+                      <p className="mt-1 text-[13px] text-subtle">{item.district}</p>
+                    ) : null}
                     {item.stale && item.snapshot_computed_at ? (
-                      <p className="mt-1.5 inline-flex items-center gap-1 rounded border border-[#F2DAB0] bg-[#FEF5E7] px-1.5 py-0.5 text-[10.5px] font-medium text-[#91600F]">
+                      <p className="mt-1.5 inline-flex items-center gap-1 rounded border border-[#F2DAB0] bg-[#FEF5E7] px-1.5 py-0.5 text-[12px] font-medium text-[#91600F]">
                         <Clock3 aria-hidden className="size-3" />
                         Stale snapshot · computed {formatRelative(item.snapshot_computed_at)}
                       </p>
                     ) : null}
                   </TableCell>
-                  <TableCell className="px-3 py-3 text-[12.5px] whitespace-normal text-subtle capitalize">
+                  <TableCell className="px-3 py-3 text-[13px] whitespace-normal text-subtle capitalize">
                     {item.sector ?? "—"}
                   </TableCell>
                   <TableCell className="px-3 py-3">
                     <RiskBandBadge band={item.band} />
-                    {item.score !== null ? (
-                      <p className="tabular mt-1 text-[10.5px] text-subtle">Score {item.score}/100</p>
-                    ) : null}
                   </TableCell>
-                  <TableCell className="min-w-[240px] max-w-[360px] px-3 py-3 text-[12px] leading-relaxed break-words whitespace-normal text-subtle">
+                  <TableCell className="min-w-[240px] max-w-[360px] px-3 py-3 text-[13px] leading-relaxed break-words whitespace-normal text-subtle">
                     {item.top_reason}
                   </TableCell>
                   <TableCell className="px-3 py-3">
-                    <p className="tabular text-[12.5px] font-medium text-ink">
-                      {item.document_completeness_pct}% docs
+                    <p className="tabular text-[13px] font-medium text-ink">
+                      {completeness(item)} docs
                     </p>
-                    <p className="tabular mt-1 text-[11px] text-subtle">
+                    <p className="tabular mt-1 text-[12px] text-subtle">
                       {item.verified_bank_months}/6 bank months
                     </p>
                     {item.needs_review_count > 0 ? (
-                      <p className="mt-1 inline-flex items-center gap-1 text-[10.5px] font-medium text-[#91600F]">
+                      <p className="mt-1 inline-flex items-center gap-1 text-[12px] font-medium text-[#91600F]">
                         <FileWarning aria-hidden className="size-3" />
                         {item.needs_review_count} needing review
                       </p>
                     ) : null}
                   </TableCell>
                   <TableCell className="px-3 py-3 whitespace-normal">
-                    <p className="text-[12.5px] font-medium text-ink">
+                    <p className="text-[13px] font-medium text-ink">
                       {formatWholeRupees(item.loan_goal_self_declared)}
                     </p>
                     {item.loan_goal_self_declared ? (
@@ -409,7 +398,7 @@ export function RisksQueue({
                   <TableCell className="px-4 py-3 text-right sm:pr-6">
                     <Link
                       href={`/financial/risks/${encodeURIComponent(item.session_id)}`}
-                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 text-[12px] font-medium text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40"
+                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 text-[13px] font-medium text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40"
                     >
                       Review
                       <ArrowRight aria-hidden className="size-3.5" />
@@ -425,7 +414,7 @@ export function RisksQueue({
 
         {data.total_pages > 1 ? (
           <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3 sm:px-6">
-            <p className="text-[11.5px] text-subtle">
+            <p className="text-[12.5px] text-subtle">
               Showing {(data.page - 1) * data.page_size + 1}–
               {Math.min(data.page * data.page_size, data.total)} of {data.total}
             </p>

@@ -91,7 +91,7 @@ function MaskedFields({
 }) {
   const entries = Object.entries(fields);
   if (entries.length === 0) {
-    return <p className="text-[12.5px] text-subtle">—</p>;
+    return <p className="text-[13px] text-subtle">—</p>;
   }
   return (
     <dl className="space-y-1">
@@ -115,19 +115,19 @@ export function UserDocuments({ documents }: { documents: ConversationDocument[]
           <h2 id="documents-heading" className="text-[15px] font-semibold tracking-[-0.005em] text-navy">
             Documents
           </h2>
-          <span className="tabular inline-flex h-6 shrink-0 items-center rounded-md bg-muted px-2 text-[11px] font-medium text-subtle">
+          <span className="tabular inline-flex h-6 shrink-0 items-center rounded-md bg-muted px-2 text-[12px] font-medium text-subtle">
             {documents.length} {documents.length === 1 ? "document" : "documents"}
           </span>
         </div>
 
         {documents.length === 0 ? (
-          <p className="px-5 py-5 text-[12.5px] text-subtle sm:px-6">
+          <p className="px-5 py-5 text-[13px] text-subtle sm:px-6">
             No documents uploaded.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-line bg-[#f8fafc] text-[11.5px] text-subtle">
+              <thead className="border-b border-line bg-[#f8fafc] text-[12.5px] text-subtle">
                 <tr>
                   <th scope="col" className="h-10 px-5 font-medium sm:px-6">Document</th>
                   <th scope="col" className="h-10 px-3 font-medium">Status</th>
@@ -145,10 +145,10 @@ export function UserDocuments({ documents }: { documents: ConversationDocument[]
                       {documentTypeLabel(document.type)}
                     </td>
                     <td className="px-3 py-3.5 text-subtle">{document.status}</td>
-                    <td className="tabular px-3 py-3.5 text-[12px] whitespace-nowrap text-subtle">
+                    <td className="tabular px-3 py-3.5 text-[13px] whitespace-nowrap text-subtle">
                       {formatDateTime(document.createdAt)} IST
                     </td>
-                    <td className="px-3 py-3.5 text-[12px] text-ink">
+                    <td className="px-3 py-3.5 text-[13px] text-ink">
                       <MaskedFields fields={document.maskedFields} documentType={document.type} />
                     </td>
                     <td className="px-3 py-3.5 pr-5 text-right whitespace-nowrap sm:pr-6">
@@ -158,7 +158,7 @@ export function UserDocuments({ documents }: { documents: ConversationDocument[]
                         size="sm"
                         onClick={() => setSelected(document)}
                         aria-label={`View masked ${documentTypeLabel(document.type)}`}
-                        className="h-8 gap-1.5 border-line bg-white px-2.5 text-[11.5px] font-medium text-ink hover:bg-muted"
+                        className="h-8 gap-1.5 border-line bg-white px-2.5 text-[12.5px] font-medium text-ink hover:bg-muted"
                       >
                         <Eye aria-hidden className="size-3.5" />
                         View
@@ -187,11 +187,11 @@ export function UserDocuments({ documents }: { documents: ConversationDocument[]
             <div className="shrink-0 border-b border-line bg-[#F7F9FC] px-5 pt-5 pb-5 sm:px-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[11.5px] font-medium text-subtle">Document</p>
+                  <p className="text-[12.5px] font-medium text-subtle">Document</p>
                   <SheetTitle className="mt-1 text-[20px] leading-tight font-semibold tracking-[-0.02em] text-navy">
                     {documentTypeLabel(selected.type)}
                   </SheetTitle>
-                  <SheetDescription className="mt-1.5 text-[12.5px] leading-relaxed text-subtle">
+                  <SheetDescription className="mt-1.5 text-[13px] leading-relaxed text-subtle">
                     Masked view only. The original uploaded file is never sent to the dashboard.
                   </SheetDescription>
                 </div>
@@ -214,15 +214,15 @@ export function UserDocuments({ documents }: { documents: ConversationDocument[]
             <div className="scrollbar-slim flex-1 overflow-y-auto px-5 py-5 sm:px-6">
               <div className="rounded-xl border border-line bg-[#F8FAFC] p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-[12.5px] font-semibold text-ink">
+                  <p className="text-[13px] font-semibold text-ink">
                     {documentTypeLabel(selected.type)}
                   </p>
-                  <span className="inline-flex h-6 items-center rounded-full border border-[#C5E5D4] bg-[#F4FBF7] px-2.5 text-[10.5px] font-medium text-[#0F7A50]">
+                  <span className="inline-flex h-6 items-center rounded-full border border-[#C5E5D4] bg-[#F4FBF7] px-2.5 text-[12px] font-medium text-[#0F7A50]">
                     Masked
                   </span>
                 </div>
 
-                <dl className="mt-4 space-y-2 border-t border-line pt-4 text-[12.5px]">
+                <dl className="mt-4 space-y-2 border-t border-line pt-4 text-[13px]">
                   <div className="flex justify-between gap-4">
                     <dt className="text-subtle">Status</dt>
                     <dd className="font-medium text-ink">{selected.status}</dd>
@@ -240,16 +240,16 @@ export function UserDocuments({ documents }: { documents: ConversationDocument[]
                 </dl>
 
                 <div className="mt-4 border-t border-line pt-4">
-                  <p className="text-[11px] font-semibold tracking-wide text-subtle uppercase">
+                  <p className="text-[12px] font-semibold tracking-wide text-subtle uppercase">
                     Masked fields
                   </p>
-                  <div className="mt-2 text-[12.5px]">
+                  <div className="mt-2 text-[13px]">
                     <MaskedFields fields={selected.maskedFields} documentType={selected.type} />
                   </div>
                 </div>
               </div>
 
-              <p className="mt-4 text-[11.5px] leading-relaxed text-subtle">
+              <p className="mt-4 text-[12.5px] leading-relaxed text-subtle">
                 Sensitive values are masked by the API before reaching this dashboard. A full
                 unmasked document preview is not available here.
               </p>

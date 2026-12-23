@@ -15,7 +15,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { ConversationList } from "@/features/history/conversation-card";
-import { errorMessage, fetchJson } from "@/lib/api/client";
+import { AUTO_REFRESH_INTERVAL_MS, errorMessage, fetchJson } from "@/lib/api/client";
 import type { BusinessOwnerSummary } from "@/types/business-owner";
 import type { DataSourceKind } from "@/types/common";
 import type { OwnerConversations } from "@/types/conversation";
@@ -60,6 +60,8 @@ export function OwnerConversationsSheet({
         `/api/business-owners/${encodeURIComponent(ownerId as string)}`,
       ),
     enabled: Boolean(ownerId),
+    refetchInterval: ownerId ? AUTO_REFRESH_INTERVAL_MS : false,
+    refetchIntervalInBackground: false,
   });
 
   const owner = query.data?.owner ?? seedOwner ?? null;
@@ -80,7 +82,7 @@ export function OwnerConversationsSheet({
         <div className="shrink-0 border-b border-line bg-[#F7F9FC] px-5 pt-5 pb-5 sm:px-6">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[11.5px] font-medium text-subtle">Business owner</p>
+              <p className="text-[12.5px] font-medium text-subtle">Business owner</p>
               <SheetTitle className="mt-1 text-[20px] leading-tight font-semibold tracking-[-0.02em] text-navy">
                 {owner
                   ? owner.name
@@ -88,7 +90,7 @@ export function OwnerConversationsSheet({
                     ? "Loading owner…"
                     : "Owner unavailable"}
               </SheetTitle>
-              <SheetDescription className="mt-1 text-[12.5px] text-subtle">
+              <SheetDescription className="mt-1 text-[13px] text-subtle">
                 {owner
                   ? `${owner.businessName} · ${owner.industry}`
                   : "Review this owner's conversations."}
@@ -110,7 +112,7 @@ export function OwnerConversationsSheet({
           </div>
 
           {owner ? (
-            <div className="mt-4 space-y-1.5 text-[12px]">
+            <div className="mt-4 space-y-1.5 text-[13px]">
               <p className="flex items-center gap-2 text-subtle">
                 <Phone aria-hidden className="size-3.5 shrink-0" />
                 <span className="tabular text-ink">{owner.phone}</span>
@@ -146,7 +148,7 @@ export function OwnerConversationsSheet({
             <>
               <div className="mb-3 flex items-center justify-between gap-3">
                 <h3 className="text-[13px] font-semibold text-ink">Conversations</h3>
-                <span className="tabular inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-line bg-muted/70 px-2 text-[11px] font-medium text-subtle">
+                <span className="tabular inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-line bg-muted/70 px-2 text-[12px] font-medium text-subtle">
                   {conversations.length}
                 </span>
               </div>

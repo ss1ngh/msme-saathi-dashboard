@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/page-header";
 import { ErrorState } from "@/components/ui/error-state";
 import { LinkButton } from "@/components/ui/action";
-import { FinancialTabs } from "@/features/financial/financial-tabs";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { RiskDetailView } from "@/features/financial/risk-detail-view";
 import { ApiError } from "@/lib/api/client";
 import { getFinancialRiskDetail } from "@/lib/financial-api";
@@ -39,11 +39,7 @@ export default async function FinancialRiskDetailPage({
   if (loadError || !data) {
     return (
       <div className="space-y-5">
-        <PageHeader
-          title="Financial Advisory"
-          description="Credit-readiness signals from verified financial data."
-          actions={<FinancialTabs active="risks" />}
-        />
+        <PageHeader title="Financial Advisory" />
         <ErrorState
           title="MSME risk detail unavailable"
           description={loadError ?? "The data source did not return a response."}
@@ -53,5 +49,10 @@ export default async function FinancialRiskDetailPage({
     );
   }
 
-  return <RiskDetailView data={data} />;
+  return (
+    <>
+      <AutoRefresh />
+      <RiskDetailView data={data} />
+    </>
+  );
 }

@@ -34,7 +34,7 @@ export function FilterSelect({
     <div className={cn("min-w-0", className)}>
       <label
         htmlFor={id}
-        className="mb-1.5 block text-[11px] font-medium text-subtle"
+        className="mb-1.5 block text-[12px] font-medium text-subtle"
       >
         {label}
       </label>
@@ -47,7 +47,7 @@ export function FilterSelect({
         <SelectTrigger
           id={id}
           className={cn(
-            "h-9 w-full rounded-lg border-line bg-white px-3 text-[12.5px] font-medium text-ink shadow-none transition-colors duration-150 hover:bg-muted/60 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 data-[size=default]:h-9",
+            "h-9 w-full rounded-lg border-line bg-white px-3 text-[13px] font-medium text-ink shadow-none transition-colors duration-150 hover:bg-muted/60 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 data-[size=default]:h-9",
             triggerClassName,
           )}
         >
@@ -66,7 +66,7 @@ export function FilterSelect({
             <SelectItem
               key={option.value}
               value={option.value}
-              className="rounded-md py-1.5 pr-8 pl-2.5 text-[12.5px] focus:bg-accent focus:text-accent-foreground"
+              className="rounded-md py-1.5 pr-8 pl-2.5 text-[13px] focus:bg-accent focus:text-accent-foreground"
             >
               {option.label}
             </SelectItem>

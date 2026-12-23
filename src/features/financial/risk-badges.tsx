@@ -49,7 +49,7 @@ export function RiskBandBadge({
     <span
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 rounded-md border font-medium whitespace-nowrap",
-        size === "lg" ? "h-9 px-3 text-[13px]" : "h-6 px-2 text-[11px]",
+        size === "lg" ? "h-9 px-3 text-[13px]" : "h-6 px-2 text-[12px]",
         style.className,
         className,
       )}
@@ -91,7 +91,7 @@ export function SeverityBadge({ severity }: { severity: RiskSeverity }) {
   return (
     <span
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md border px-2 text-[11px] font-medium",
+        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md border px-2 text-[12px] font-medium",
         style.className,
       )}
     >
@@ -105,7 +105,7 @@ export function SelfDeclaredBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex h-5 shrink-0 items-center rounded border border-[#DDE4ED] bg-[#F3F5F8] px-1.5 text-[10px] font-medium whitespace-nowrap text-[#56657A]",
+        "inline-flex h-5 shrink-0 items-center rounded border border-[#DDE4ED] bg-[#F3F5F8] px-1.5 text-[11.5px] font-medium whitespace-nowrap text-[#56657A]",
         className,
       )}
     >

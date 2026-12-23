@@ -67,6 +67,8 @@ export type RiskQueueItem = {
   top_reason: string;
   coverage_pct: number;
   document_completeness_pct: number;
+  document_completeness_count?: number;
+  document_completeness_total?: number;
   verified_bank_months: number;
   needs_review_count: number;
   snapshot_computed_at: string | null;

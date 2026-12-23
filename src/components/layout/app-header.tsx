@@ -117,7 +117,7 @@ export function AppHeader({
             <Menu aria-hidden className="size-[17px]" />
           </Button>
           <nav aria-label="Breadcrumb" className="min-w-0 lg:hidden">
-            <ol className="flex items-center gap-1.5 text-[12.5px]">
+            <ol className="flex items-center gap-1.5 text-[13px]">
               {crumbs.map((crumb, index) => {
                 const isLast = index === crumbs.length - 1;
                 return (
@@ -164,7 +164,7 @@ export function AppHeader({
           {state ? (
             <span
               className={cn(
-                "inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium",
+                "inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-medium",
                 state.className,
               )}
               title={state.label}
@@ -204,7 +204,7 @@ export function AppHeader({
               router.push("/login");
               router.refresh();
             }}
-            className="h-8 border-line bg-white px-2.5 text-[11.5px] font-medium text-ink hover:bg-muted"
+            className="h-8 border-line bg-white px-2.5 text-[12.5px] font-medium text-ink hover:bg-muted"
           >
             Sign out
           </Button>
@@ -212,15 +212,15 @@ export function AppHeader({
           <div className="flex items-center gap-2.5">
             <span
               aria-hidden
-              className="grid size-9 place-items-center rounded-full bg-[#2563eb] text-[10.5px] font-bold text-white shadow-sm"
+              className="grid size-9 place-items-center rounded-full bg-[#2563eb] text-[12px] font-bold text-white shadow-sm"
             >
               PA
             </span>
             <div className="hidden leading-tight xl:block">
-              <p className="text-[12.5px] font-semibold text-ink">
+              <p className="text-[13px] font-semibold text-ink">
                 Programme Administrator
               </p>
-              <p className="mt-0.5 text-[10.5px] text-subtle">SIDBI review</p>
+              <p className="mt-0.5 text-[12px] text-subtle">SIDBI review</p>
             </div>
           </div>
         </div>

@@ -9,7 +9,7 @@ export function VersionCell({
     return <span className="text-subtle">—</span>;
   }
   return (
-    <span className="tabular flex flex-col gap-0.5 text-[11px] leading-snug text-subtle">
+    <span className="tabular flex flex-col gap-0.5 text-[12px] leading-snug text-subtle">
       {contentVersion ? <span>Content {contentVersion}</span> : null}
       {ruleVersion ? <span>Rule {ruleVersion}</span> : null}
     </span>

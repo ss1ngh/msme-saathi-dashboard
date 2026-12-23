@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/page-header";
 import { ErrorState } from "@/components/ui/error-state";
 import { LinkButton } from "@/components/ui/action";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { AdvisoryView } from "@/features/financial/advisory-view";
-import { FinancialTabs } from "@/features/financial/financial-tabs";
 import { getFinancialAdvisory } from "@/lib/financial-api";
 import { publicDataErrorMessage } from "@/lib/db/errors";
 
@@ -32,7 +32,6 @@ export default async function FinancialAdvisoryPage({
     <PageHeader
       title="Financial Advisory"
       description="Reviewed counsellor guidance, scheme notes and document checklists for MSME conversations."
-      actions={<FinancialTabs active="advisory" />}
     />
   );
 
@@ -51,6 +50,7 @@ export default async function FinancialAdvisoryPage({
 
   return (
     <div className="space-y-5">
+      <AutoRefresh />
       {header}
       <AdvisoryView data={data} selectedSector={selectedSector} />
     </div>

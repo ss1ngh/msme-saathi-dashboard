@@ -36,7 +36,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
   return (
     <form onSubmit={onSubmit} className="mt-5 space-y-4">
       <div className="space-y-1.5">
-        <label htmlFor="dashboard-password" className="text-[12.5px] font-medium text-ink">
+        <label htmlFor="dashboard-password" className="text-[13px] font-medium text-ink">
           Dashboard password
         </label>
         <input
@@ -51,7 +51,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
         />
       </div>
       {error ? (
-        <p role="alert" className="text-[12.5px] font-medium text-[#A83232]">
+        <p role="alert" className="text-[13px] font-medium text-[#A83232]">
           {error}
         </p>
       ) : null}

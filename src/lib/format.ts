@@ -16,7 +16,8 @@ export function formatPercent(value: number, fractionDigits = 0): string {
 }
 
 export function formatMetricValue(value: number, unit: MetricUnit): string {
-  return unit === "percent" ? formatPercent(value) : formatNumber(value);
+  if (unit !== "percent") return formatNumber(value);
+  return formatPercent(value, Number.isInteger(value) ? 0 : 1);
 }
 
 function istParts(value: string | Date): Record<string, string> {

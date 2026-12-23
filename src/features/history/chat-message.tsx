@@ -24,7 +24,7 @@ export function ChatMessage({
       {isUser ? (
         <span
           aria-hidden
-          className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-navy text-[10.5px] font-semibold text-white"
+          className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-navy text-[12px] font-semibold text-white"
         >
           {initials(ownerName)}
         </span>
@@ -38,7 +38,7 @@ export function ChatMessage({
           isUser ? "items-end" : "items-start",
         )}
       >
-        <div className="mb-1.5 flex items-baseline gap-2 text-[11px] leading-none">
+        <div className="mb-1.5 flex items-baseline gap-2 text-[12px] leading-none">
           <span className="font-semibold text-ink">
             {isUser ? ownerName : "MSME Saathi"}
           </span>
@@ -62,7 +62,7 @@ export function ChatMessage({
 
         <time
           dateTime={message.timestamp}
-          className="tabular mt-1.5 text-[10.5px] text-subtle"
+          className="tabular mt-1.5 text-[12px] text-subtle"
         >
           {formatDateTime(message.timestamp)}
         </time>

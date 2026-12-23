@@ -31,14 +31,14 @@ export function OverviewFilterMenu({
           <button
             type="button"
             aria-label="Filter programme data"
-            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border border-line bg-white px-3.5 text-[12.5px] font-semibold text-ink shadow-[0_8px_20px_-16px_rgba(19,36,29,0.45)] transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40"
+            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border border-line bg-white px-3.5 text-[13px] font-semibold text-ink shadow-[0_8px_20px_-16px_rgba(19,36,29,0.45)] transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40"
           />
         }
       >
         <SlidersHorizontal aria-hidden className="size-3.5 text-subtle" />
         Filter
         {activeCount > 0 ? (
-          <span className="tabular inline-flex size-5 items-center justify-center rounded-full bg-[#F1F5F9] text-[11px] font-bold text-[#2563EB]">
+          <span className="tabular inline-flex size-5 items-center justify-center rounded-full bg-[#F1F5F9] text-[12px] font-bold text-[#2563EB]">
             {activeCount}
           </span>
         ) : null}

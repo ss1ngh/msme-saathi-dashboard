@@ -33,9 +33,9 @@ const COLUMNS: ColumnDef<ProgrammeActivity>[] = [
     accessorKey: "createdAt",
     header: "Date & time",
     cell: ({ row }) => (
-      <span className="tabular block text-[12px] leading-snug whitespace-nowrap">
+      <span className="tabular block text-[13px] leading-snug whitespace-nowrap">
         <span className="block text-ink">{formatDate(row.original.createdAt)}</span>
-        <span className="mt-0.5 block text-[11px] text-subtle">
+        <span className="mt-0.5 block text-[12px] text-subtle">
           {formatTime(row.original.createdAt)}
         </span>
       </span>
@@ -49,7 +49,7 @@ const COLUMNS: ColumnDef<ProgrammeActivity>[] = [
       <span className="flex items-center gap-2 whitespace-nowrap">
         <span
           aria-hidden
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-[#EFF6FF] text-[10px] font-bold text-[#2563EB]"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-[#EFF6FF] text-[11.5px] font-bold text-[#2563EB]"
         >
           {initials(row.original.businessOwnerName)}
         </span>
@@ -129,7 +129,7 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
         </h2>
         <Link
           href="/history"
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-blue px-3 text-[11.5px] font-semibold text-white transition-colors duration-150 outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-blue px-3 text-[12.5px] font-semibold text-white transition-colors duration-150 outline-none hover:bg-navy-700 focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           View all history
           <ArrowRight aria-hidden className="size-3.5" />
@@ -156,15 +156,15 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
                       <span className="flex min-w-0 items-center gap-2">
                         <span
                           aria-hidden
-                          className="grid size-8 shrink-0 place-items-center rounded-full bg-[#EFF6FF] text-[10px] font-bold text-[#2563EB]"
+                          className="grid size-8 shrink-0 place-items-center rounded-full bg-[#EFF6FF] text-[11.5px] font-bold text-[#2563EB]"
                         >
                           {initials(activity.businessOwnerName)}
                         </span>
                         <span className="min-w-0">
-                          <span className="block truncate text-[12.5px] font-semibold text-ink">
+                          <span className="block truncate text-[13px] font-semibold text-ink">
                             {activity.businessOwnerName}
                           </span>
-                          <span className="mt-0.5 block truncate text-[11.5px] text-subtle">
+                          <span className="mt-0.5 block truncate text-[12.5px] text-subtle">
                             {activity.businessName}
                           </span>
                         </span>
@@ -172,14 +172,14 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
                       <StatusBadge status={activity.status} />
                     </div>
 
-                    <p className="mt-3 text-[12.5px] leading-snug font-medium text-ink">
+                    <p className="mt-3 text-[13px] leading-snug font-medium text-ink">
                       {activity.activityType}
                     </p>
-                    <p className="mt-1 truncate text-[11.5px] text-subtle">
+                    <p className="mt-1 truncate text-[12.5px] text-subtle">
                       {activity.module}
                     </p>
 
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[11px] text-subtle">
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[12px] text-subtle">
                       <span className="tabular">
                         {formatDate(activity.createdAt)} · {formatTime(activity.createdAt)}
                       </span>
@@ -227,7 +227,7 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
                               : undefined
                       }
                       className={cn(
-                        "h-9 px-2.5 text-[11.5px] font-medium whitespace-nowrap text-subtle",
+                        "h-9 px-2.5 text-[12.5px] font-medium whitespace-nowrap text-subtle",
                         index === 0 && "pl-5 sm:pl-6",
                         index === headerGroup.headers.length - 1 && "pr-5 sm:pr-6",
                       )}
@@ -258,7 +258,7 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
                   <TableCell
                     key={cell.id}
                     className={cn(
-                      "px-2.5 py-3 align-middle text-[12px] whitespace-nowrap",
+                      "px-2.5 py-3 align-middle text-[13px] whitespace-nowrap",
                       index === 0 && "pl-5 sm:pl-6",
                       index === row.getVisibleCells().length - 1 && "pr-5 sm:pr-6",
                     )}
