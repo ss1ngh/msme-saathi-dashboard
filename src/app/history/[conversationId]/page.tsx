@@ -8,6 +8,7 @@ import { LinkButton } from "@/components/ui/action";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ChatTranscript } from "@/features/history/chat-transcript";
 import { UserDocuments } from "@/features/history/user-documents";
+import { CounsellorReply } from "@/features/history/counsellor-reply";
 import { idParamSchema } from "@/lib/api/schemas";
 import { getRepository } from "@/lib/db/config";
 import { publicDataErrorMessage } from "@/lib/db/errors";
@@ -130,6 +131,10 @@ export default async function ConversationPage({
           </div>
         </div>
       </section>
+
+      {detail.supportCase ? (
+        <CounsellorReply supportCase={detail.supportCase} ownerName={owner.name} />
+      ) : null}
 
       <section aria-labelledby="transcript-heading" className="space-y-3">
         <div className="flex items-center justify-between gap-3">

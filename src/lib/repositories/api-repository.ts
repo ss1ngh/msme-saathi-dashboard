@@ -153,6 +153,10 @@ type ApiCaseRow = {
   partner_channel: string;
   created_at: string;
   question?: string;
+  counsellor?: string | null;
+  sla?: string;
+  sla_due?: string;
+  messages?: Array<{ id: string; sender: string; text: string; created_at: string }>;
 };
 
 type ApiSessionsPage = {
@@ -233,7 +237,7 @@ async function apiGet<T>(path: string): Promise<T> {
   }
 }
 
-async function apiSend<T>(path: string, method: "PATCH" | "DELETE", body?: unknown): Promise<T | null> {
+async function apiSend<T>(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<T | null> {
   const { baseUrl, apiKey } = apiConfig();
   let response: Response;
   try {
@@ -1127,6 +1131,17 @@ export function createApiRepository(): ProgrammeRepository {
       };
     },
 
+    async sendCaseMessage(caseId: string, text: string, counsellor?: string) {
+      readCache.clear();
+      const r = await apiSend<{ id: string; sender: string; text: string; created_at: string }>(
+        `/v1/cases/${encodeURIComponent(caseId)}/messages`,
+        "POST",
+        { text, ...(counsellor ? { counsellor } : {}) },
+      );
+      if (!r) return null;
+      return { id: r.id, sender: r.sender, text: r.text, createdAt: r.created_at };
+    },
+
     async resolveEscalation(caseId: string): Promise<boolean> {
       readCache.clear();
       const result = await apiSend<{ status?: string }>(
@@ -1165,12 +1180,38 @@ export function createApiRepository(): ProgrammeRepository {
       );
       const conversation = conversationFromSession(detail, detail.case?.status);
       const owner = ownerFromSession(detail, detail.last_seen_at ?? conversation.lastMessageAt);
+      let supportCase: ConversationDetail["supportCase"];
+      if (detail.case) {
+        try {
+          const cases = await apiGet<{ cases: ApiCaseRow[] }>("/v1/cases");
+          const row = cases.cases.find((entry) => entry.session_id === detail.session_id);
+          if (row) {
+            supportCase = {
+              id: row.id,
+              status: row.status,
+              question: row.question ?? "",
+              counsellor: row.counsellor ?? null,
+              sla: row.sla ?? "",
+              slaDue: row.sla_due ?? "",
+              messages: (row.messages ?? []).map((m) => ({
+                id: m.id,
+                sender: m.sender,
+                text: m.text,
+                createdAt: m.created_at,
+              })),
+            };
+          }
+        } catch {
+          supportCase = undefined;
+        }
+      }
       return {
         dataSource,
         generatedAt: new Date().toISOString(),
         conversation,
         owner,
         messages,
+        supportCase,
         documents: (detail.documents ?? [])
           .filter((document) => document.status === "recognised")
           .map((document) => ({

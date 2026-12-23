@@ -2,7 +2,7 @@
 
 An administrative monitoring dashboard for the MSME Saathi programme by AIONOS. It is a read-only interface for programme administrators, SIDBI stakeholders and counsellors to monitor onboarding, engagement and outcomes, and to review historical MSME ↔ MSME Saathi conversations.
 
-It is **not** the MSME owner chatbot: there is no message composer, no send action and no AI response generation anywhere in this app.
+It is **not** the MSME owner chatbot: there is no AI response generation. The only composer is the counsellor reply box on a session that has an active escalation/case, which sends a human counsellor message to the owner's app in real time.
 
 ## Routes
 

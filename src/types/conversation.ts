@@ -46,6 +46,23 @@ export type ConversationDocument = {
   expiresAt: string;
 };
 
+export type ConversationCaseMessage = {
+  id: string;
+  sender: string;
+  text: string;
+  createdAt: string;
+};
+
+export type ConversationSupportCase = {
+  id: string;
+  status: string;
+  question: string;
+  counsellor: string | null;
+  sla: string;
+  slaDue: string;
+  messages: ConversationCaseMessage[];
+};
+
 export type ConversationDetail = {
   dataSource: DataSourceKind;
   generatedAt: string;
@@ -54,4 +71,6 @@ export type ConversationDetail = {
   messages: Message[];
   /** Present for API-backed transcripts; demo data does not carry documents. */
   documents?: ConversationDocument[];
+  /** Present when this session has an escalation/counsellor case. */
+  supportCase?: ConversationSupportCase;
 };
