@@ -82,51 +82,37 @@ export function AdvisoryView({
   const extraItems = visible.filter(
     (item) => !CATEGORY_ORDER.includes(item.category as (typeof CATEGORY_ORDER)[number]),
   );
+  const stats = data.programme_stats;
 
   return (
-    <div className="space-y-5">
-      <section className="flex flex-col gap-3 rounded-2xl border border-[#D3DCF3] bg-[#F7F9FE] p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-        <span
-          aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#D3DCF3] bg-white text-[#2563eb]"
-        >
-          <ShieldAlert className="size-[18px]" strokeWidth={1.9} />
-        </span>
-        <div className="min-w-0">
-          <h2 className="text-[13.5px] font-semibold text-ink">
-            Advisory guidance — not an approval or rejection
-          </h2>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-subtle">
-            Counsellors explain readiness, documents and next steps. MSME Saathi never
-            approves or rejects a loan, never says an applicant is “safe to fund”, and
+    <div className="space-y-4">
+      <section className="card-surface rounded-2xl px-4 py-3.5 sm:px-5">
+        <div className="flex items-start gap-2.5">
+          <ShieldAlert
+            aria-hidden
+            className="mt-0.5 size-4 shrink-0 text-navy-700"
+            strokeWidth={1.9}
+          />
+          <p className="text-[12.5px] leading-relaxed text-subtle">
+            <span className="font-semibold text-ink">Guidance, not a lending decision.</span>{" "}
+            Bands and flags help counsellors prepare an MSME for lender review. MSME Saathi
+            never approves or rejects a loan, never says an applicant is “safe to fund”, and
             never asks for an OTP, PIN or password.
           </p>
         </div>
-      </section>
 
-      <section
-        aria-labelledby="sector-filter-heading"
-        className="card-surface rounded-2xl p-4 sm:p-5"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2
-              id="sector-filter-heading"
-              className="text-[14px] font-semibold tracking-[-0.005em] text-navy"
-            >
-              Guidance for
-            </h2>
-            <p className="mt-1 text-[12px] text-subtle">
-              Universal rules always apply; sector guidance follows the MSME&apos;s
-              declared sector.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Sector filter">
+        <div className="mt-3.5 flex flex-col gap-3 border-t border-line pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label="Sector filter"
+          >
+            <span className="mr-1 text-[11px] font-semibold text-subtle">Guidance for</span>
             <Link
               href="/financial/advisory"
               aria-current={sector === null ? "true" : undefined}
               className={cn(
-                "inline-flex h-8 items-center rounded-lg border px-3 text-[12px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                "inline-flex h-7 items-center rounded-lg border px-2.5 text-[11.5px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                 sector === null
                   ? "border-[#2563eb] bg-[#EFF6FF] text-[#2563eb]"
                   : "border-line bg-white text-subtle hover:bg-muted hover:text-ink",
@@ -140,7 +126,7 @@ export function AdvisoryView({
                 href={`/financial/advisory?sector=${encodeURIComponent(key)}`}
                 aria-current={sector === key ? "true" : undefined}
                 className={cn(
-                  "inline-flex h-8 items-center rounded-lg border px-3 text-[12px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                  "inline-flex h-7 items-center rounded-lg border px-2.5 text-[11.5px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                   sector === key
                     ? "border-[#2563eb] bg-[#EFF6FF] text-[#2563eb]"
                     : "border-line bg-white text-subtle hover:bg-muted hover:text-ink",
@@ -150,143 +136,174 @@ export function AdvisoryView({
               </Link>
             ))}
           </div>
-        </div>
-      </section>
 
-      <section
-        aria-labelledby="programme-benchmarks-heading"
-        className="card-surface rounded-2xl p-4 sm:p-5"
-      >
-        <div className="flex items-start gap-3">
-          <span
-            aria-hidden
-            className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#EDF2F8] text-navy-700"
-          >
-            {data.programme_stats.suppressed ? (
-              <Info className="size-[17px]" strokeWidth={1.9} />
-            ) : (
-              <Tag className="size-[17px]" strokeWidth={1.9} />
-            )}
-          </span>
-          <div className="min-w-0">
-            <h2
-              id="programme-benchmarks-heading"
-              className="text-[14px] font-semibold tracking-[-0.005em] text-navy"
-            >
-              Programme benchmarks
-            </h2>
-            {data.programme_stats.suppressed ? (
-              <p className="mt-1 text-[12.5px] leading-relaxed text-subtle">
-                {data.programme_stats.note} Benchmarks stay hidden when fewer than{" "}
-                {data.programme_stats.minimum_n} MSMEs are in the programme, so small
-                numbers are never shown as if they were representative.
-              </p>
-            ) : (
-              <div className="mt-2 flex flex-wrap gap-2">
-                <span className="inline-flex h-7 items-center rounded-lg border border-line bg-white px-2.5 text-[12px] font-medium text-ink">
-                  Portfolio n = {data.programme_stats.n}
+          {stats.suppressed ? (
+            <p className="flex items-center gap-1.5 text-[11.5px] leading-snug text-subtle">
+              <Info aria-hidden className="size-3.5 shrink-0" strokeWidth={1.9} />
+              Benchmarks hidden — n = {stats.n}, minimum {stats.minimum_n}.
+            </p>
+          ) : (
+            <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-subtle">
+              <Tag aria-hidden className="size-3.5 shrink-0" strokeWidth={1.9} />
+              <span className="font-medium text-ink">Portfolio n = {stats.n}</span>
+              {Object.entries(stats.by_sector).map(([key, count]) => (
+                <span
+                  key={key}
+                  className="inline-flex h-6 items-center rounded-md border border-line bg-white px-2"
+                >
+                  {SECTOR_LABELS[key] ?? key}{" "}
+                  <strong className="ml-1 tabular font-semibold text-ink">{count}</strong>
                 </span>
-                {Object.entries(data.programme_stats.by_sector).map(([key, count]) => (
-                  <span
-                    key={key}
-                    className="inline-flex h-7 items-center rounded-lg border border-line bg-white px-2.5 text-[12px] text-subtle"
-                  >
-                    {SECTOR_LABELS[key] ?? key}: <strong className="ml-1 text-ink">{count}</strong>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
       {groups.length === 0 && extraItems.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-[#D4DEEA] bg-white px-4 py-8 text-center text-[13px] text-subtle">
-          No advisory content is available for this filter yet.
-        </p>
-      ) : null}
+        <div className="card-surface rounded-2xl px-4 py-10 text-center">
+          <p className="text-[13px] font-semibold text-ink">
+            No advisory content for this filter yet
+          </p>
+          <p className="mt-1 text-[12px] text-subtle">
+            Switch to Universal to see the guidance that applies to every MSME.
+          </p>
+        </div>
+      ) : (
+        <div className="grid gap-5 lg:grid-cols-[210px_minmax(0,1fr)] lg:items-start">
+          <nav aria-label="Advisory sections" className="min-w-0">
+            <div className="scrollbar-slim flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
+              {groups.map(({ category, items }) => {
+                const meta = CATEGORY_META[category];
+                return (
+                  <a
+                    key={category}
+                    href={`#advisory-${category}`}
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[11.5px] font-medium text-subtle transition-colors hover:border-[#C3D3EA] hover:text-ink"
+                  >
+                    {meta.label}
+                    <span className="tabular text-[10.5px] text-subtle">{items.length}</span>
+                  </a>
+                );
+              })}
+            </div>
 
-      {groups.map(({ category, items }) => {
-        const meta = CATEGORY_META[category];
-        const Icon = meta.icon;
-        return (
-          <section key={category} aria-labelledby={`advisory-${category}`} className="space-y-3">
-            <div className="flex items-start gap-2.5">
-              <span
-                aria-hidden
-                className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-[#EDF2F8] text-navy-700"
-              >
-                <Icon className="size-4" strokeWidth={1.9} />
-              </span>
-              <div>
-                <h2
+            <div className="sticky top-6 hidden lg:block">
+              <p className="px-2.5 text-[11px] font-semibold text-subtle">On this page</p>
+              <ul className="mt-2 space-y-0.5 border-l border-line">
+                {groups.map(({ category, items }) => {
+                  const meta = CATEGORY_META[category];
+                  const Icon = meta.icon;
+                  return (
+                    <li key={category}>
+                      <a
+                        href={`#advisory-${category}`}
+                        className="-ml-px flex items-center justify-between gap-2 rounded-r-lg border-l-2 border-transparent px-2.5 py-2 text-[12px] font-medium text-subtle transition-colors hover:border-[#93b4e8] hover:bg-[#F8FAFC] hover:text-ink"
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Icon aria-hidden className="size-3.5 shrink-0" strokeWidth={1.9} />
+                          <span className="truncate">{meta.label}</span>
+                        </span>
+                        <span className="tabular text-[11px] text-subtle">{items.length}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </nav>
+
+          <div className="min-w-0 space-y-6">
+            {groups.map(({ category, items }) => {
+              const meta = CATEGORY_META[category];
+              const Icon = meta.icon;
+              return (
+                <section
+                  key={category}
                   id={`advisory-${category}`}
-                  className="text-[15px] font-semibold tracking-[-0.005em] text-navy"
+                  aria-labelledby={`advisory-${category}-heading`}
+                  className="scroll-mt-6"
                 >
-                  {meta.label}
-                  <span className="ml-2 text-[12px] font-normal text-subtle">
-                    {items.length}
-                  </span>
-                </h2>
-                <p className="mt-0.5 text-[12px] text-subtle">{meta.hint}</p>
-              </div>
-            </div>
-            <div className="grid gap-3 lg:grid-cols-2">
-              {items.map((item) => (
-                <AdvisoryCard key={item.id} item={item} />
-              ))}
-            </div>
-          </section>
-        );
-      })}
+                  <div className="mb-2.5 flex items-start gap-2.5">
+                    <span
+                      aria-hidden
+                      className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-[#EDF2F8] text-navy-700"
+                    >
+                      <Icon className="size-3.5" strokeWidth={1.9} />
+                    </span>
+                    <div className="min-w-0">
+                      <h2
+                        id={`advisory-${category}-heading`}
+                        className="text-[14px] leading-tight font-semibold tracking-[-0.005em] text-navy"
+                      >
+                        {meta.label}
+                        <span className="ml-2 tabular text-[11.5px] font-normal text-subtle">
+                          {items.length}
+                        </span>
+                      </h2>
+                      <p className="mt-0.5 text-[11.5px] text-subtle">{meta.hint}</p>
+                    </div>
+                  </div>
 
-      {extraItems.length > 0 ? (
-        <section className="space-y-3">
-          <h2 className="text-[15px] font-semibold text-navy">Other guidance</h2>
-          <div className="grid gap-3 lg:grid-cols-2">
-            {extraItems.map((item) => (
-              <AdvisoryCard key={item.id} item={item} />
-            ))}
+                  <div className="card-surface overflow-hidden rounded-2xl">
+                    <ul className="divide-y divide-line">
+                      {items.map((item) => (
+                        <AdvisoryRow key={item.id} item={item} />
+                      ))}
+                    </ul>
+                  </div>
+                </section>
+              );
+            })}
+
+            {extraItems.length > 0 ? (
+              <section className="scroll-mt-6">
+                <h2 className="mb-2.5 text-[14px] font-semibold text-navy">Other guidance</h2>
+                <div className="card-surface overflow-hidden rounded-2xl">
+                  <ul className="divide-y divide-line">
+                    {extraItems.map((item) => (
+                      <AdvisoryRow key={item.id} item={item} />
+                    ))}
+                  </ul>
+                </div>
+              </section>
+            ) : null}
           </div>
-        </section>
-      ) : null}
+        </div>
+      )}
     </div>
   );
 }
 
-function AdvisoryCard({ item }: { item: AdvisoryItem }) {
+function AdvisoryRow({ item }: { item: AdvisoryItem }) {
   return (
-    <article className="card-surface flex h-full flex-col rounded-2xl p-4 sm:p-5">
-      <div className="flex flex-wrap items-center gap-1.5">
+    <li className="px-4 py-4 transition-colors hover:bg-[#FBFCFE] sm:px-5">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <h3 className="min-w-0 text-[13.5px] leading-snug font-semibold break-words text-ink">
+          {item.title}
+        </h3>
         {item.sector ? (
-          <span className="inline-flex h-5 items-center rounded border border-line bg-[#F3F5F8] px-1.5 text-[10px] font-medium text-[#56657A] uppercase">
+          <span className="inline-flex h-5 shrink-0 items-center rounded border border-line bg-[#F3F5F8] px-1.5 text-[10px] font-medium text-[#56657A] uppercase">
             {SECTOR_LABELS[item.sector] ?? item.sector}
           </span>
-        ) : (
-          <span className="inline-flex h-5 items-center rounded border border-[#BFDBFE] bg-[#EFF6FF] px-1.5 text-[10px] font-medium text-[#2563eb] uppercase">
-            Universal
-          </span>
-        )}
-        <span className="inline-flex h-5 items-center rounded border border-line bg-white px-1.5 text-[10px] text-subtle">
-          {item.version}
-        </span>
+        ) : null}
       </div>
-      <h3 className="mt-2.5 text-[14px] leading-snug font-semibold break-words text-ink">{item.title}</h3>
-      <p className="mt-1.5 flex-1 text-[12.5px] leading-relaxed break-words whitespace-pre-line text-subtle">
+      <p className="mt-1.5 max-w-3xl text-[12.5px] leading-relaxed break-words whitespace-pre-line text-subtle">
         {item.body}
       </p>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[11px] text-subtle">
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] text-subtle">
         <span>Last verified {formatDate(item.last_verified)}</span>
         <a
           href={item.source_url}
           target="_blank"
           rel="noopener noreferrer"
+          title={`${item.version}${item.reviewed_by ? ` · reviewed by ${item.reviewed_by}` : ""}`}
           className="inline-flex items-center gap-1 rounded font-medium text-[#2563eb] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           Official source
           <ExternalLink aria-hidden className="size-3" strokeWidth={2} />
         </a>
       </div>
-    </article>
+    </li>
   );
 }

@@ -31,7 +31,7 @@ export default async function FinancialAdvisoryPage({
   const header = (
     <PageHeader
       title="Financial Advisory"
-      description="Reviewed counsellor guidance, scheme notes and document checklists. Bands and flags help counsellors prepare an MSME for lender review — they never approve or reject a loan."
+      description="Reviewed counsellor guidance, scheme notes and document checklists for MSME conversations."
       actions={<FinancialTabs active="advisory" />}
     />
   );
