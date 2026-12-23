@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Database,
+  Landmark,
   LayoutDashboard,
   MessagesSquare,
   PanelLeftClose,
@@ -22,6 +23,7 @@ import type { DataConnectionState } from "@/types/common";
 
 const NAV_ITEMS = [
   { href: "/", label: "Overview", icon: LayoutDashboard, exact: true },
+  { href: "/financial", label: "Financial Advisory", icon: Landmark, exact: false },
   { href: "/history", label: "Interaction History", icon: MessagesSquare, exact: false },
 ];
 
@@ -281,7 +283,7 @@ export function AppSidebar({
         >
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SheetDescription className="sr-only">
-            Move between the programme overview and interaction history.
+            Move between the programme overview, Financial Advisory and interaction history.
           </SheetDescription>
           <SidebarInner
             collapsed={false}

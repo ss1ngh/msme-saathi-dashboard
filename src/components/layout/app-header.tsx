@@ -36,6 +36,29 @@ function getCrumbs(pathname: string): Crumb[] {
       { label: METRIC_CRUMB_LABELS[pathname.split("/")[2] ?? ""] ?? "Metric details" },
     ];
   }
+  if (pathname === "/financial" || pathname.startsWith("/financial/")) {
+    const tail = pathname.split("/")[2];
+    if (tail === "risks") {
+      if (pathname.split("/")[3]) {
+        return [
+          { label: "Programme" },
+          { label: "Financial Advisory", href: "/financial/risks" },
+          { label: "Risks", href: "/financial/risks" },
+          { label: "Risk detail" },
+        ];
+      }
+      return [
+        { label: "Programme" },
+        { label: "Financial Advisory", href: "/financial/risks" },
+        { label: "Risks" },
+      ];
+    }
+    return [
+      { label: "Programme" },
+      { label: "Financial Advisory", href: "/financial/advisory" },
+      { label: "Advisory" },
+    ];
+  }
   if (pathname === "/history") {
     return [{ label: "Programme" }, { label: "Interaction History" }];
   }

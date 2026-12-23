@@ -18,7 +18,11 @@ export function DashboardShell({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const showTopRule =
-    pathname === "/" || pathname === "/history" || pathname.startsWith("/overview/");
+    pathname === "/" ||
+    pathname === "/history" ||
+    pathname.startsWith("/overview/") ||
+    pathname === "/financial" ||
+    pathname.startsWith("/financial/");
 
   return (
     <div className="min-h-screen bg-canvas">
