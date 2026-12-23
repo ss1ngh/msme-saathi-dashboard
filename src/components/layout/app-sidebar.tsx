@@ -107,6 +107,7 @@ function SidebarInner({
 }: SidebarInnerProps) {
   const pathname = usePathname();
   const state = connectionState === "demo" ? null : DATA_STATE_COPY[connectionState];
+  const isFinancial = pathname === "/financial" || pathname.startsWith("/financial/");
 
   return (
     <div className="flex h-full flex-col">
@@ -244,6 +245,41 @@ function SidebarInner({
       </nav>
 
       <div className="px-4 pb-5">
+        {isFinancial ? (
+          <div
+            className={cn(
+              "mb-3 border border-[#D3DCF3] bg-[#F7F9FE]",
+              collapsed ? "flex justify-center rounded-xl p-2.5" : "rounded-xl p-3",
+            )}
+            title={
+              collapsed
+                ? "Guidance, not a lending decision. MSME Saathi never approves or rejects a loan, says “safe to fund”, or asks for an OTP, PIN or password."
+                : undefined
+            }
+          >
+            <div className={cn("flex gap-2", collapsed && "items-center")}>
+              <ShieldAlert
+                aria-hidden
+                className="mt-0.5 size-3.5 shrink-0 text-[#2563eb]"
+                strokeWidth={1.9}
+              />
+              {collapsed ? (
+                <span className="sr-only">
+                  Guidance, not a lending decision. MSME Saathi never approves or rejects a
+                  loan, says “safe to fund”, or asks for an OTP, PIN or password.
+                </span>
+              ) : (
+                <p className="min-w-0 text-[10.5px] leading-[1.55] text-subtle">
+                  <span className="block font-semibold text-ink">
+                    Guidance, not a lending decision.
+                  </span>
+                  MSME Saathi never approves or rejects a loan, says an applicant is “safe to
+                  fund”, or asks for an OTP, PIN or password.
+                </p>
+              )}
+            </div>
+          </div>
+        ) : null}
         <div className="border-t border-line pt-4">
           <div
             className={cn(

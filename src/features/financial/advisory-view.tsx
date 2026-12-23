@@ -7,7 +7,6 @@ import {
   Landmark,
   ListChecks,
   MessageCircleQuestion,
-  ShieldAlert,
   Tag,
   TriangleAlert,
   type LucideIcon,
@@ -87,21 +86,7 @@ export function AdvisoryView({
   return (
     <div className="space-y-4">
       <section className="card-surface rounded-2xl px-4 py-3.5 sm:px-5">
-        <div className="flex items-start gap-2.5">
-          <ShieldAlert
-            aria-hidden
-            className="mt-0.5 size-4 shrink-0 text-navy-700"
-            strokeWidth={1.9}
-          />
-          <p className="text-[12.5px] leading-relaxed text-subtle">
-            <span className="font-semibold text-ink">Guidance, not a lending decision.</span>{" "}
-            Bands and flags help counsellors prepare an MSME for lender review. MSME Saathi
-            never approves or rejects a loan, never says an applicant is “safe to fund”, and
-            never asks for an OTP, PIN or password.
-          </p>
-        </div>
-
-        <div className="mt-3.5 flex flex-col gap-3 border-t border-line pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div
             className="flex flex-wrap items-center gap-1.5"
             role="group"
