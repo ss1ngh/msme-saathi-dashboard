@@ -270,6 +270,24 @@ async function apiSend<T>(path: string, method: "PATCH" | "DELETE", body?: unkno
   }
 }
 
+
+const READ_CACHE_TTL_MS = 5_000;
+const readCache = new Map<string, { at: number; data: unknown }>();
+
+/** Short-lived cache for expensive list/metrics reads; mutations clear it. */
+async function cachedApiGet<T>(path: string): Promise<T> {
+  const now = Date.now();
+  const hit = readCache.get(path);
+  if (hit && now - hit.at < READ_CACHE_TTL_MS) return hit.data as T;
+  const data = await apiGet<T>(path);
+  readCache.set(path, { at: Date.now(), data });
+  if (readCache.size > 200) {
+    const oldest = readCache.keys().next().value;
+    if (oldest) readCache.delete(oldest);
+  }
+  return data;
+}
+
 function emptyKpis(): ApiKpis {
   return {
     consenting_msmes: 0,
@@ -372,7 +390,7 @@ async function fetchEvents(since?: string, partner?: string | null): Promise<Api
   const events: ApiEvent[] = [];
   let cursor: string | null | undefined = since;
   for (let i = 0; i < 20; i++) {
-    const payload: { events: ApiEvent[]; next_since: string | null } = await apiGet(
+    const payload: { events: ApiEvent[]; next_since: string | null } = await cachedApiGet(
       `/v1/events${queryString({ since: cursor ?? undefined, partner: partner ?? undefined, limit: 5000 })}`,
     );
     events.push(...payload.events);
@@ -387,7 +405,7 @@ async function fetchAllSessions(partner?: string | null): Promise<ApiSessionRow[
   let page = 1;
   let totalPages = 1;
   do {
-    const payload = await apiGet<ApiSessionsPage>(
+    const payload = await cachedApiGet<ApiSessionsPage>(
       `/v1/sessions${queryString({ page, page_size: 500, partner: partner ?? undefined })}`,
     );
     sessions.push(...payload.sessions);
@@ -412,7 +430,7 @@ async function fetchSessionDetail(id: string, open = false): Promise<ApiSessionD
 }
 
 async function fetchAllCases(partner?: string | null): Promise<ApiCaseRow[]> {
-  const payload = await apiGet<{ cases: ApiCaseRow[] }>(
+  const payload = await cachedApiGet<{ cases: ApiCaseRow[] }>(
     `/v1/cases${queryString({ partner: partner ?? undefined })}`,
   );
   return payload.cases;
@@ -425,7 +443,7 @@ async function loadContext(filters: OverviewFilters): Promise<LoadedContext> {
   const partner = filters.partnerId;
 
   const [metrics, events, sessions, cases] = await Promise.all([
-    apiGet<ApiMetricsResponse>(`/v1/metrics${queryString({ since })}`),
+    cachedApiGet<ApiMetricsResponse>(`/v1/metrics${queryString({ since })}`),
     fetchEvents(since, partner),
     fetchAllSessions(partner),
     fetchAllCases(partner),
@@ -856,6 +874,7 @@ async function escalationMessageHref(
 }
 
 export function createApiRepository(): ProgrammeRepository {
+  readCache.clear();
   const dataSource: DataSourceKind = "live";
 
   return {
@@ -1109,6 +1128,7 @@ export function createApiRepository(): ProgrammeRepository {
     },
 
     async resolveEscalation(caseId: string): Promise<boolean> {
+      readCache.clear();
       const result = await apiSend<{ status?: string }>(
         `/v1/cases/${encodeURIComponent(caseId)}`,
         "PATCH",
@@ -1118,6 +1138,7 @@ export function createApiRepository(): ProgrammeRepository {
     },
 
     async deleteEscalation(caseId: string): Promise<boolean> {
+      readCache.clear();
       const result = await apiSend<{ ok?: boolean }>(
         `/v1/cases/${encodeURIComponent(caseId)}`,
         "DELETE",

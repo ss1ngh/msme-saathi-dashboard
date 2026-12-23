@@ -90,8 +90,6 @@ export function OverviewView({
     initialData: progressInitial,
     initialDataUpdatedAt: progressInitial ? Date.parse(progressInitial.generatedAt) : undefined,
     placeholderData: keepPreviousData,
-    refetchInterval: AUTO_REFRESH_INTERVAL_MS,
-    refetchIntervalInBackground: false,
   });
   const partnerQuery = useQuery<OverviewData>({
     queryKey: ["card-overview", partnerRange, filters.partnerId],
@@ -99,8 +97,6 @@ export function OverviewView({
     initialData: partnerInitial,
     initialDataUpdatedAt: partnerInitial ? Date.parse(partnerInitial.generatedAt) : undefined,
     placeholderData: keepPreviousData,
-    refetchInterval: AUTO_REFRESH_INTERVAL_MS,
-    refetchIntervalInBackground: false,
   });
 
   const data = query.data;
