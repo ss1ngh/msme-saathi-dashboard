@@ -247,7 +247,7 @@ export function BusinessOwnerTable({
 
   return (
     <div>
-      <div className="hidden lg:block">
+      <div className="hidden min-[1400px]:block">
         <Table
           containerClassName="scrollbar-slim"
           className="min-w-[1040px] border-collapse text-left"
@@ -329,7 +329,7 @@ export function BusinessOwnerTable({
         </Table>
       </div>
 
-      <ul className="grid gap-3 px-4 py-4 md:grid-cols-2 lg:hidden">
+      <ul className="grid gap-3 px-4 py-4 md:grid-cols-2 min-[1400px]:hidden">
         {items.map((owner) => (
           <li key={owner.id} data-owner-id={owner.id}>
             <article className="flex h-full flex-col rounded-xl border border-line bg-white p-4">

@@ -145,6 +145,55 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
           />
         </div>
       ) : (
+        <>
+          <ul className="grid gap-3 border-t border-line p-4 sm:grid-cols-2 sm:p-5 xl:hidden">
+            {table.getRowModel().rows.map((row) => {
+              const activity = row.original;
+              return (
+                <li key={row.id}>
+                  <article className="flex h-full flex-col rounded-xl border border-line bg-white p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span
+                          aria-hidden
+                          className="grid size-8 shrink-0 place-items-center rounded-full bg-[#EFF6FF] text-[10px] font-bold text-[#2563EB]"
+                        >
+                          {initials(activity.businessOwnerName)}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-[12.5px] font-semibold text-ink">
+                            {activity.businessOwnerName}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[11.5px] text-subtle">
+                            {activity.businessName}
+                          </span>
+                        </span>
+                      </span>
+                      <StatusBadge status={activity.status} />
+                    </div>
+
+                    <p className="mt-3 text-[12.5px] leading-snug font-medium text-ink">
+                      {activity.activityType}
+                    </p>
+                    <p className="mt-1 truncate text-[11.5px] text-subtle">
+                      {activity.module}
+                    </p>
+
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[11px] text-subtle">
+                      <span className="tabular">
+                        {formatDate(activity.createdAt)} · {formatTime(activity.createdAt)}
+                      </span>
+                      <VersionCell
+                        contentVersion={activity.contentVersion}
+                        ruleVersion={activity.ruleVersion}
+                      />
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="hidden xl:block">
         <Table
           containerClassName="scrollbar-slim"
           className="border-collapse text-left"
@@ -221,6 +270,8 @@ export function RecentActivityTable({ activities }: { activities: ProgrammeActiv
             ))}
           </TableBody>
         </Table>
+          </div>
+        </>
       )}
     </section>
   );

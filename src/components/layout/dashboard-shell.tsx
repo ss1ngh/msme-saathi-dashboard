@@ -22,7 +22,8 @@ export function DashboardShell({
     pathname === "/history" ||
     pathname.startsWith("/overview/") ||
     pathname === "/financial" ||
-    pathname.startsWith("/financial/");
+    pathname === "/financial/advisory" ||
+    pathname === "/financial/risks";
 
   return (
     <div className="min-h-screen bg-canvas">

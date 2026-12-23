@@ -233,6 +233,98 @@ export function RisksQueue({
             )}
           </div>
         ) : (
+          <>
+            <ul className="grid gap-3 border-t border-line p-4 sm:grid-cols-2 sm:p-5 xl:hidden">
+              {data.items.map((item) => (
+                <li key={item.session_id}>
+                  <article className="flex h-full flex-col rounded-xl border border-line bg-white p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <Link
+                          href={`/financial/risks/${encodeURIComponent(item.session_id)}`}
+                          className="rounded text-[13.5px] leading-snug font-semibold break-words text-ink outline-none hover:text-[#2563eb] hover:underline focus-visible:ring-2 focus-visible:ring-ring/40"
+                        >
+                          {item.name}
+                        </Link>
+                        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-subtle">
+                          <span className="font-mono break-all">{item.session_id}</span>
+                          {item.district ? <span>· {item.district}</span> : null}
+                        </p>
+                      </div>
+                      <RiskBandBadge band={item.band} />
+                    </div>
+
+                    {item.score !== null ? (
+                      <p className="tabular mt-1.5 text-[10.5px] text-subtle">
+                        Readiness score {item.score}/100 · {item.sector ?? "—"}
+                      </p>
+                    ) : (
+                      <p className="mt-1.5 text-[10.5px] text-subtle capitalize">
+                        {item.sector ?? "—"}
+                      </p>
+                    )}
+
+                    <p className="mt-3 text-[12px] leading-relaxed break-words text-subtle">
+                      {item.top_reason}
+                    </p>
+
+                    <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-line pt-3 text-[11.5px]">
+                      <div>
+                        <dt className="text-[10.5px] text-subtle">Completeness</dt>
+                        <dd className="tabular mt-0.5 font-medium text-ink">
+                          {item.document_completeness_pct}% docs
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[10.5px] text-subtle">Verified bank months</dt>
+                        <dd className="tabular mt-0.5 font-medium text-ink">
+                          {item.verified_bank_months}/6
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[10.5px] text-subtle">Self-declared loan goal</dt>
+                        <dd className="mt-0.5 flex flex-wrap items-center gap-1.5 font-medium text-ink">
+                          {formatWholeRupees(item.loan_goal_self_declared)}
+                          {item.loan_goal_self_declared ? <SelfDeclaredBadge /> : null}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[10.5px] text-subtle">Needs review</dt>
+                        <dd className="mt-0.5 font-medium text-ink">
+                          {item.needs_review_count > 0 ? (
+                            <span className="inline-flex items-center gap-1 text-[#91600F]">
+                              <FileWarning aria-hidden className="size-3" />
+                              {item.needs_review_count} document
+                              {item.needs_review_count === 1 ? "" : "s"}
+                            </span>
+                          ) : (
+                            "None"
+                          )}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    {item.stale && item.snapshot_computed_at ? (
+                      <p className="mt-3 inline-flex items-center gap-1 self-start rounded border border-[#F2DAB0] bg-[#FEF5E7] px-1.5 py-0.5 text-[10.5px] font-medium text-[#91600F]">
+                        <Clock3 aria-hidden className="size-3" />
+                        Stale snapshot · computed {formatRelative(item.snapshot_computed_at)}
+                      </p>
+                    ) : null}
+
+                    <div className="mt-auto flex justify-end pt-4">
+                      <Link
+                        href={`/financial/risks/${encodeURIComponent(item.session_id)}`}
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 text-[12px] font-medium text-ink transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40"
+                      >
+                        Review
+                        <ArrowRight aria-hidden className="size-3.5" />
+                      </Link>
+                    </div>
+                  </article>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden xl:block">
           <Table containerClassName="border-t border-line">
             <TableHeader>
               <TableRow className="bg-[#F8FAFC] hover:bg-[#F8FAFC]">
@@ -289,7 +381,7 @@ export function RisksQueue({
                       <p className="tabular mt-1 text-[10.5px] text-subtle">Score {item.score}/100</p>
                     ) : null}
                   </TableCell>
-                  <TableCell className="min-w-[240px] max-w-[360px] px-3 py-3 text-[12px] leading-relaxed whitespace-normal text-subtle">
+                  <TableCell className="min-w-[240px] max-w-[360px] px-3 py-3 text-[12px] leading-relaxed break-words whitespace-normal text-subtle">
                     {item.top_reason}
                   </TableCell>
                   <TableCell className="px-3 py-3">
@@ -327,6 +419,8 @@ export function RisksQueue({
               ))}
             </TableBody>
           </Table>
+            </div>
+          </>
         )}
 
         {data.total_pages > 1 ? (

@@ -271,8 +271,8 @@ function AdvisoryCard({ item }: { item: AdvisoryItem }) {
           {item.version}
         </span>
       </div>
-      <h3 className="mt-2.5 text-[14px] leading-snug font-semibold text-ink">{item.title}</h3>
-      <p className="mt-1.5 flex-1 text-[12.5px] leading-relaxed whitespace-pre-line text-subtle">
+      <h3 className="mt-2.5 text-[14px] leading-snug font-semibold break-words text-ink">{item.title}</h3>
+      <p className="mt-1.5 flex-1 text-[12.5px] leading-relaxed break-words whitespace-pre-line text-subtle">
         {item.body}
       </p>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[11px] text-subtle">

@@ -105,7 +105,7 @@ export function SelfDeclaredBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex h-5 shrink-0 items-center rounded border border-[#DDE4ED] bg-[#F3F5F8] px-1.5 text-[10px] font-medium text-[#56657A]",
+        "inline-flex h-5 shrink-0 items-center rounded border border-[#DDE4ED] bg-[#F3F5F8] px-1.5 text-[10px] font-medium whitespace-nowrap text-[#56657A]",
         className,
       )}
     >

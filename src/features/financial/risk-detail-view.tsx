@@ -86,7 +86,7 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
   const otherPeriods = data.periods.filter((p) => p.kind !== "bank");
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pt-3 sm:pt-4 lg:pt-6">
       <div>
         <Link
           href="/financial/risks"
@@ -252,6 +252,38 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
             </div>
 
             {monthly.length > 0 ? (
+              <>
+                <ul className="mt-4 grid gap-2.5 xl:hidden">
+                  {monthly.map((point) => (
+                    <li
+                      key={point.month}
+                      className="rounded-xl border border-line bg-white p-3.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[13px] font-semibold text-ink">
+                          {monthLabel(point.periodStart)}
+                        </p>
+                        <span className="font-mono text-[10.5px] break-all text-subtle">
+                          {point.sourceDocumentId ?? "—"}
+                        </span>
+                      </div>
+                      <dl className="mt-3 grid grid-cols-2 gap-2">
+                        <Fact label="Credits" value={formatPaiseString(point.creditsPaise)} />
+                        <Fact label="Debits" value={formatPaiseString(point.debitsPaise)} />
+                        <Fact
+                          label="Operating credits"
+                          value={formatPaiseString(point.operatingCreditsPaise)}
+                        />
+                        <Fact label="EMI" value={formatPaiseString(point.emiPaise)} />
+                        <Fact
+                          label="Bounces"
+                          value={point.inwardBounces == null ? "—" : String(point.inwardBounces)}
+                        />
+                      </dl>
+                    </li>
+                  ))}
+                </ul>
+                <div className="hidden xl:block">
               <Table containerClassName="mt-4 rounded-xl border border-line">
                 <TableHeader>
                   <TableRow className="bg-[#F8FAFC] hover:bg-[#F8FAFC]">
@@ -306,10 +338,12 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
                   ))}
                 </TableBody>
               </Table>
+                </div>
+              </>
             ) : null}
           </section>
 
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="space-y-5">
             <section
               aria-labelledby="checklist-heading"
               className="card-surface rounded-2xl p-5 sm:p-6"
@@ -456,7 +490,7 @@ export function RiskDetailView({ data }: { data: RiskDetailResponse }) {
                           <span className="text-[13px] font-semibold text-ink">
                             {periodRange(period)}
                           </span>
-                          <span className="font-mono text-[10.5px] text-subtle">
+                          <span className="min-w-0 font-mono text-[10.5px] break-all text-subtle">
                             {period.document_id ?? "manual"}
                           </span>
                         </div>
@@ -587,9 +621,11 @@ function Chip({ label, value, hint }: { label: string; value: string; hint: stri
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-2 border-b border-dashed border-line pb-1">
-      <dt className="text-subtle">{label}</dt>
-      <dd className="tabular text-right font-medium text-ink">{value}</dd>
+    <div className="min-w-0 border-b border-dashed border-line pb-1">
+      <dt className="text-[10.5px] text-subtle">{label}</dt>
+      <dd className="tabular mt-0.5 text-right text-[12px] font-medium break-words text-ink">
+        {value}
+      </dd>
     </div>
   );
 }
