@@ -9,6 +9,8 @@ import {
   MessagesSquare,
   PanelLeftClose,
   PanelLeftOpen,
+  Scale,
+  ShieldAlert,
   X,
 } from "lucide-react";
 import { BrandMark } from "@/components/layout/brand-mark";
@@ -21,9 +23,26 @@ import {
 import { cn } from "@/lib/utils";
 import type { DataConnectionState } from "@/types/common";
 
-const NAV_ITEMS = [
+type NavItem = {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  exact: boolean;
+  children?: { href: string; label: string; icon: typeof LayoutDashboard }[];
+};
+
+const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Overview", icon: LayoutDashboard, exact: true },
-  { href: "/financial", label: "Financial Advisory", icon: Landmark, exact: false },
+  {
+    href: "/financial",
+    label: "Financial Advisory",
+    icon: Landmark,
+    exact: false,
+    children: [
+      { href: "/financial/advisory", label: "Advisory", icon: Scale },
+      { href: "/financial/risks", label: "Risks", icon: ShieldAlert },
+    ],
+  },
   { href: "/history", label: "Interaction History", icon: MessagesSquare, exact: false },
 ];
 
@@ -157,7 +176,7 @@ function SidebarInner({
                 <Link
                   href={item.href}
                   onClick={onNavigate}
-                  aria-current={active ? "page" : undefined}
+                  aria-current={active && !item.children ? "page" : undefined}
                   title={collapsed ? item.label : undefined}
                   className={cn(
                     "flex h-11 items-center gap-3 rounded-lg px-3.5 text-[13.5px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
@@ -181,6 +200,43 @@ function SidebarInner({
                     <span className="truncate">{item.label}</span>
                   )}
                 </Link>
+
+                {!collapsed && item.children ? (
+                  <ul className="mt-1 ml-[30px] space-y-1 border-l border-line pl-2.5">
+                    {item.children.map((child) => {
+                      const ChildIcon = child.icon;
+                      const childActive =
+                        pathname === child.href ||
+                        (child.href === "/financial/risks" &&
+                          pathname.startsWith(`${child.href}/`));
+                      return (
+                        <li key={child.href}>
+                          <Link
+                            href={child.href}
+                            onClick={onNavigate}
+                            aria-current={childActive ? "page" : undefined}
+                            className={cn(
+                              "flex h-9 items-center gap-2 rounded-lg px-2.5 text-[12.5px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                              childActive
+                                ? "bg-[#EFF6FF] font-semibold text-[#2563eb]"
+                                : "text-subtle hover:bg-secondary hover:text-ink",
+                            )}
+                          >
+                            <ChildIcon
+                              aria-hidden
+                              className={cn(
+                                "size-3.5 shrink-0",
+                                childActive ? "text-[#2563eb]" : "text-subtle",
+                              )}
+                              strokeWidth={1.9}
+                            />
+                            <span className="truncate">{child.label}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
               </li>
             );
           })}
