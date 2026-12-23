@@ -62,6 +62,7 @@ export const CONVERSATION_STATUS_LABELS: Record<ConversationStatus, string> = {
   active: "Active",
   escalated: "Escalated",
   referred: "Referred",
+  closed: "Closed",
 };
 
 export const ACTIVITY_STATUS_LABELS: Record<ActivityStatus, string> = {
@@ -69,6 +70,7 @@ export const ACTIVITY_STATUS_LABELS: Record<ActivityStatus, string> = {
   in_progress: "In progress",
   escalated: "Escalated",
   resolved: "Resolved",
+  closed: "Closed",
   pending: "Pending",
 };
 

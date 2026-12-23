@@ -24,4 +24,5 @@ export interface ProgrammeRepository {
   resolveEscalation?(caseId: string): Promise<boolean>;
   deleteEscalation?(caseId: string): Promise<boolean>;
   sendCaseMessage?(caseId: string, text: string, counsellor?: string): Promise<{ id: string; sender: string; text: string; createdAt: string } | null>;
+  closeCaseChat?(caseId: string): Promise<boolean>;
 }

@@ -13,6 +13,7 @@ export const CONVERSATION_STATUSES = [
   "active",
   "escalated",
   "referred",
+  "closed",
 ] as const;
 
 export type ConversationStatus = (typeof CONVERSATION_STATUSES)[number];
@@ -22,6 +23,7 @@ export const ACTIVITY_STATUSES = [
   "in_progress",
   "escalated",
   "resolved",
+  "closed",
   "pending",
 ] as const;
 

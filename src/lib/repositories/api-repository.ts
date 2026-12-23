@@ -154,6 +154,7 @@ type ApiCaseRow = {
   created_at: string;
   question?: string;
   counsellor?: string | null;
+  closed_by?: string | null;
   sla?: string;
   sla_due?: string;
   messages?: Array<{ id: string; sender: string; text: string; created_at: string }>;
@@ -377,6 +378,7 @@ function statusFromCase(
 ): ConversationStatus {
   if (sessionIsDeleted(session)) return "completed";
   if (caseStatus === "open" || caseStatus === "in_progress") return "escalated";
+  if (caseStatus === "closed") return "closed";
   if (caseStatus === "resolved") return "referred";
   return messageCount > 0 ? "active" : "completed";
 }
@@ -530,6 +532,8 @@ function mapActivityForEvent(event: ApiEvent): ProgrammeActivity | null {
     base = simple("Credit-readiness pack generated", "Credit Readiness", "completed");
   } else if (event.type === "case_created") {
     base = simple("Counsellor escalation raised", "Institutional Referral", "escalated");
+  } else if (event.type === "case_closed" && event.step_key === "chat_closed") {
+    base = simple("Counsellor escalation closed", "Institutional Referral", "closed");
   } else if (event.type === "case_closed") {
     base = simple("Counsellor escalation resolved", "Institutional Referral", "resolved");
   } else if (event.type === "step_completed" && event.step_key === "setup_reviewed") {
@@ -606,7 +610,7 @@ function buildAggregatedTotals(context: LoadedContext): AggregatedTotals {
   );
 
   const escalationsTotal = activeCases.length;
-  const escalationsHandled = activeCases.filter((entry) => entry.status === "resolved").length;
+  const escalationsHandled = activeCases.filter((entry) => entry.status === "resolved" || entry.status === "closed").length;
 
   const ratings = activeEvents
     .filter((event) => event.type === "satisfaction_rating" && typeof event.rating === "number")
@@ -774,7 +778,10 @@ function detailActivityFromEvent(
     status = "completed";
   } else if (metricKey === "escalationsHandled") {
     moduleName = "Institutional Referral";
-    if (event.type === "case_closed") {
+    if (event.type === "case_closed" && event.step_key === "chat_closed") {
+      activityType = "Counsellor escalation closed";
+      status = "closed";
+    } else if (event.type === "case_closed") {
       activityType = "Counsellor escalation resolved";
       status = "resolved";
     } else {
@@ -971,6 +978,7 @@ export function createApiRepository(): ProgrammeRepository {
       const escalationHrefs = new Map<string, string>();
       const escalationUnread = new Set<string>();
       const escalationResolved = new Set<string>();
+      const escalationClosed = new Set<string>();
       if (metricKey === "escalationsHandled") {
         const caseById = new Map(context.activeCases.map((entry) => [entry.id, entry]));
         const detailCache = new Map<string, ApiSessionDetail | null>();
@@ -993,6 +1001,7 @@ export function createApiRepository(): ProgrammeRepository {
             : undefined;
           if (caseRow?.status === "open") escalationUnread.add(event.id);
           if (caseRow?.status === "resolved") escalationResolved.add(event.id);
+          if (caseRow?.status === "closed") escalationClosed.add(event.id);
           escalationHrefs.set(
             event.id,
             await escalationMessageHref(event.session_id, caseRow, event.ts, detailCache),
@@ -1007,9 +1016,11 @@ export function createApiRepository(): ProgrammeRepository {
           event.partner_channel ? partnerName(event.partner_channel) : NOT_COLLECTED,
         );
         const escalationOverride =
-          metricKey === "escalationsHandled" && escalationResolved.has(event.id)
-            ? { activityType: "Counsellor escalation resolved" as const, status: "resolved" as const }
-            : {};
+          metricKey === "escalationsHandled" && escalationClosed.has(event.id)
+            ? { activityType: "Counsellor escalation closed" as const, status: "closed" as const }
+            : metricKey === "escalationsHandled" && escalationResolved.has(event.id)
+              ? { activityType: "Counsellor escalation resolved" as const, status: "resolved" as const }
+              : {};
         return {
           ...base,
           ...escalationOverride,
@@ -1142,6 +1153,16 @@ export function createApiRepository(): ProgrammeRepository {
       return { id: r.id, sender: r.sender, text: r.text, createdAt: r.created_at };
     },
 
+    async closeCaseChat(caseId: string): Promise<boolean> {
+      readCache.clear();
+      const result = await apiSend<{ status?: string }>(
+        `/v1/cases/${encodeURIComponent(caseId)}`,
+        "PATCH",
+        { action: "close_chat" },
+      );
+      return result !== null;
+    },
+
     async resolveEscalation(caseId: string): Promise<boolean> {
       readCache.clear();
       const result = await apiSend<{ status?: string }>(
@@ -1191,6 +1212,7 @@ export function createApiRepository(): ProgrammeRepository {
               status: row.status,
               question: row.question ?? "",
               counsellor: row.counsellor ?? null,
+              closedBy: row.closed_by ?? null,
               sla: row.sla ?? "",
               slaDue: row.sla_due ?? "",
               messages: (row.messages ?? []).map((m) => ({

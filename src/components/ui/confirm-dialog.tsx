@@ -11,6 +11,7 @@ export function ConfirmDialog({
   confirmLabel = "Delete",
   cancelLabel = "Cancel",
   busy = false,
+  busyLabel = "Deleting…",
   onConfirm,
 }: {
   open: boolean;
@@ -20,6 +21,7 @@ export function ConfirmDialog({
   confirmLabel?: string;
   cancelLabel?: string;
   busy?: boolean;
+  busyLabel?: string;
   onConfirm: () => void | Promise<void>;
 }) {
   return (
@@ -52,7 +54,7 @@ export function ConfirmDialog({
               onClick={() => void onConfirm()}
               className="h-9 bg-[#C53030] px-4 text-[12.5px] font-semibold text-white hover:bg-[#9B2626]"
             >
-              {busy ? "Deleting…" : confirmLabel}
+              {busy ? busyLabel : confirmLabel}
             </Button>
           </div>
         </Dialog.Popup>

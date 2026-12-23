@@ -45,6 +45,10 @@ const TONES: Record<string, Tone> = {
     className: "border-[#D3DCF3] bg-[#EEF1FA] text-[#2563EB]",
     icon: ArrowUpRight,
   },
+  closed: {
+    className: "border-[#DDE4ED] bg-[#F3F5F8] text-[#56657A]",
+    icon: Circle,
+  },
   pending: {
     className: "border-[#DDE4ED] bg-[#F3F5F8] text-[#56657A]",
     icon: Circle,

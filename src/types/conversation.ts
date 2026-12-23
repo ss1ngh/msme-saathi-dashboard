@@ -58,6 +58,7 @@ export type ConversationSupportCase = {
   status: string;
   question: string;
   counsellor: string | null;
+  closedBy?: string | null;
   sla: string;
   slaDue: string;
   messages: ConversationCaseMessage[];

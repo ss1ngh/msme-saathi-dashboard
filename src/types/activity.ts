@@ -9,6 +9,7 @@ export const ACTIVITY_TYPES = [
   "Institutional referral created",
   "Counsellor escalation raised",
   "Counsellor escalation resolved",
+  "Counsellor escalation closed",
 ] as const;
 
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
