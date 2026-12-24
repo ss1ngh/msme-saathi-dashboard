@@ -289,6 +289,15 @@ describe("mobile API repository mapping", () => {
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/v1/sessions/s_one?open=1"))).toBe(true);
   });
 
+  it("does not reopen the session audit log when polling conversation detail", async () => {
+    configure();
+    const fetchMock = mockApi();
+    const repo = createApiRepository();
+    const detail = await repo.getConversationDetail("s_one", { markOpened: false });
+    expect(detail?.conversation.id).toBe("s_one");
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("?open=1"))).toBe(false);
+  });
+
   it("maps metric details and owner conversation summaries", async () => {
     configure();
     mockApi();

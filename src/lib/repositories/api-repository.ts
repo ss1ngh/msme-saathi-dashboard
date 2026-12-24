@@ -1192,9 +1192,10 @@ export function createApiRepository(): ProgrammeRepository {
       };
     },
 
-    async getConversationDetail(conversationId): Promise<ConversationDetail | null> {
+    async getConversationDetail(conversationId, options): Promise<ConversationDetail | null> {
       // Opening the transcript is the counsellor opening the session, so audit once here.
-      const detail = await fetchSessionDetail(conversationId, true);
+      // Polling passes markOpened: false so repeated reads do not flood the audit log.
+      const detail = await fetchSessionDetail(conversationId, options?.markOpened !== false);
       if (!detail || sessionIsDeleted(detail)) return null;
       const messages = (detail.conversation ?? []).map((message) =>
         mapMessage(message, detail.session_id),

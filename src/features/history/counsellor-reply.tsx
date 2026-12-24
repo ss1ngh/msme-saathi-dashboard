@@ -1,29 +1,34 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { mergeCaseMessages } from "@/features/history/conversation-utils";
 import { formatDateTime } from "@/lib/format";
 import type { ConversationCaseMessage, ConversationSupportCase } from "@/types/conversation";
 
 export function CounsellorReply({
   supportCase,
   ownerName,
+  onRefresh,
 }: {
   supportCase: ConversationSupportCase;
   ownerName: string;
+  onRefresh?: () => void;
 }) {
-  const router = useRouter();
-  const [messages, setMessages] = useState<ConversationCaseMessage[]>(supportCase.messages);
-  const [status, setStatus] = useState(supportCase.status);
-  const [closedBy, setClosedBy] = useState(supportCase.closedBy ?? null);
+  const [sentMessages, setSentMessages] = useState<ConversationCaseMessage[]>([]);
+  const [localClosed, setLocalClosed] = useState(false);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [closing, setClosing] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const messages = mergeCaseMessages(supportCase.messages, sentMessages);
+  const status = localClosed ? "closed" : supportCase.status;
+  const closedBy = localClosed
+    ? (supportCase.closedBy ?? "counsellor")
+    : (supportCase.closedBy ?? null);
   const closed = status === "resolved" || status === "closed";
 
   async function closeChat() {
@@ -42,10 +47,9 @@ export function CounsellorReply({
       if (!response.ok) {
         throw new Error(payload?.error?.message ?? "Could not close the chat. Try again.");
       }
-      setStatus("closed");
-      setClosedBy("counsellor");
+      setLocalClosed(true);
       setConfirmOpen(false);
-      router.refresh();
+      onRefresh?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not close the chat. Try again.");
     } finally {
@@ -71,8 +75,9 @@ export function CounsellorReply({
       if (!response.ok || !payload?.message) {
         throw new Error(payload?.error?.message ?? "Could not send the reply. Try again.");
       }
-      setMessages((current) => [...current, payload.message!]);
+      setSentMessages((current) => [...current, payload.message!]);
       setText("");
+      onRefresh?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not send the reply. Try again.");
     } finally {
